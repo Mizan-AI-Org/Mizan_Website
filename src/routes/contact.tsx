@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { motion } from 'motion/react';
-import { Send, CheckCircle2, Mail, Phone, MapPin, Check } from 'lucide-react';
+import { Send, CheckCircle2, Mail, Phone, MapPin, Check, MessageCircle, CalendarDays, Plus, Minus } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
 import { Navigation } from '../components/Navigation';
 import { Footer } from '../components/Footer';
 import { Input } from '../components/ui/input';
@@ -14,7 +15,7 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { useState } from 'react';
-import { SALES_EMAIL, SALES_WHATSAPP_URL } from '../lib/links';
+import { CALENDLY_DEMO_URL, SALES_EMAIL, SALES_WHATSAPP_URL } from '../lib/links';
 
 export default function Contact() {
   const [locations, setLocations] = useState('');
@@ -104,22 +105,30 @@ export default function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="mz-home">
       <Navigation />
 
-      <section className="contact-page">
+      <PageHero
+        eyebrow="Contact"
+        title={
+          <>
+            Let's talk about <span className="hx-accent">your business.</span>
+          </>
+        }
+        lede="A demo, a rollout across your locations, or a question about Miya. We reply within one business day, usually much sooner."
+      >
+        <div className="ct-quick">
+          <a href={SALES_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--primary mz-btn--lg">
+            <MessageCircle size={18} aria-hidden /> Chat on WhatsApp
+          </a>
+          <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--ghost mz-btn--lg">
+            <CalendarDays size={18} aria-hidden /> Book a 30-min demo
+          </a>
+        </div>
+      </PageHero>
+
+      <section className="contact-page ct">
         <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="contact-page__intro"
-          >
-            <h1>Let's talk about your business</h1>
-            <p>
-              A demo, a rollout across your locations, or a question about Miya. We're a message
-              away.
-            </p>
-          </motion.div>
 
           <div className="contact-page__layout">
             <motion.div
@@ -128,7 +137,8 @@ export default function Contact() {
               transition={{ delay: 0.08 }}
               className="contact-form-panel"
             >
-              <h2>Get in touch</h2>
+              <h2>Send us a message</h2>
+              <p className="ct-sub">Tell us a little about your business and we will tailor the demo.</p>
 
               {showSuccess ? (
                 <motion.div
@@ -374,47 +384,59 @@ export default function Contact() {
         </div>
       </section>
 
-      <section className="contact-faq">
-        <div className="container-custom">
-          <div className="contact-faq__intro">
-            <h2>Quick answers</h2>
-            <p>Frequently asked questions about getting started</p>
+      <section className="mz-section mz-section--sand">
+        <div className="container-custom mz-faq-wrap">
+          <div className="mz-section__head mz-section__head--left">
+            <p className="mz-eyebrow">Quick answers</p>
+            <h2>Before you write</h2>
+            <p>The questions we hear most from new teams.</p>
           </div>
-
-          <div className="contact-faq__grid">
-            <div>
-              <h4>How long does setup take?</h4>
-              <p>
-                Under 3 minutes to create your account, pick your modules and invite your team on
-                WhatsApp. For groups, we plan the rollout with you.
-              </p>
-            </div>
-            <div>
-              <h4>Do you integrate with my POS?</h4>
-              <p>
-                Mizan has connectors for Square, Clover, Lightspeed and Toast, and other systems can
-                push sales through our API. Tell us what you use and we'll confirm it for your setup.
-              </p>
-            </div>
-            <div>
-              <h4>What if I need help after setup?</h4>
-              <p>
-                Ask Miya first: she knows the product. Our team is on WhatsApp and email for anything
-                else.
-              </p>
-            </div>
-            <div>
-              <h4>Can I try before committing?</h4>
-              <p>
-                Yes. Every account starts with 14 days free with the modules you choose. No credit card
-                required.
-              </p>
-            </div>
-          </div>
+          <ContactFaq />
         </div>
       </section>
 
       <Footer />
+    </div>
+  );
+}
+
+const CONTACT_FAQS = [
+  {
+    q: 'How long does setup take?',
+    a: 'Under 3 minutes to create your account, pick your modules and invite your team on WhatsApp. For groups, we plan the rollout with you.',
+  },
+  {
+    q: 'Do you integrate with my POS?',
+    a: "Mizan has connectors for Square, Clover, Lightspeed and Toast, and other systems can push sales through our API. Tell us what you use and we'll confirm it for your setup.",
+  },
+  {
+    q: 'What if I need help after setup?',
+    a: 'Ask Miya first: she knows the product. Our team is on WhatsApp and email for anything else.',
+  },
+  {
+    q: 'Can I try before committing?',
+    a: 'Yes. Every account starts with 14 days free with the modules you choose. No credit card required.',
+  },
+];
+
+function ContactFaq() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <div className="mz-faq">
+      {CONTACT_FAQS.map((item, i) => {
+        const isOpen = open === i;
+        return (
+          <div key={item.q} className={`mz-faq__item ${isOpen ? 'is-open' : ''}`}>
+            <button type="button" className="mz-faq__q" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
+              <span>{item.q}</span>
+              {isOpen ? <Minus size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
+            </button>
+            <div className="mz-faq__a" hidden={!isOpen}>
+              <p>{item.a}</p>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
