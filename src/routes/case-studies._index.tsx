@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, Quote, MapPin, ChevronRight } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Quote, MapPin } from 'lucide-react';
 import { Navigation } from '../components/Navigation';
 import { Footer } from '../components/Footer';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
-import { CALENDLY_DEMO_URL } from '../lib/links';
+import { PageHero } from '../components/PageHero';
+import { LogoMarquee } from '../components/LogoMarquee';
+import { APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 import { getRouteFromLocation, navigate } from '../lib/routing';
 
 type CaseStudy = {
@@ -131,143 +133,123 @@ export default function CaseStudiesIndex() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="mz-home">
       <Navigation />
+      <main id="main-content">
+        <PageHero
+          eyebrow="Customers"
+          title={
+            <>
+              Operators who stopped <span className="hx-accent">chasing their team.</span>
+            </>
+          }
+          lede="Restaurants and hospitality teams across Morocco run their shifts, checklists and follow-up on WhatsApp with Mizan."
+        />
 
-      <section className="case-studies-page">
-        <div className="case-studies-page__intro">
-          <p className="case-studies-page__eyebrow">Case studies</p>
-          <h1>Real operators. Real results.</h1>
-          <p className="case-studies-page__lede">
-            Explore how teams use Mizan as their operating system for scheduling, communication, and
-            daily execution.
-          </p>
-        </div>
+        <LogoMarquee />
 
-        <div className="case-studies-layout">
-          {/* Navigation / list */}
-          <aside className="case-studies-nav" aria-label="Case studies">
-            <p className="case-studies-nav__label">All stories</p>
-            <div className="case-studies-nav__list">
+        <section className="mz-section cs">
+          <div className="container-custom">
+            <div className="cs-tabs" role="tablist" aria-label="Customer stories">
               {caseStudies.map((study) => {
                 const isActive = study.id === activeStudy.id;
                 return (
                   <button
                     key={study.id}
                     type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={() => selectStudy(study.id)}
-                    className={`case-studies-nav__item ${isActive ? 'is-active' : ''}`}
-                    aria-current={isActive ? 'true' : undefined}
+                    className={`cs-tab ${isActive ? 'is-active' : ''}`}
                   >
-                    <ImageWithFallback
-                      src={study.image}
-                      alt=""
-                      className="case-studies-nav__thumb"
-                    />
-                    <span className="case-studies-nav__copy">
-                      <span className="case-studies-nav__business">{study.business}</span>
-                      <span className="case-studies-nav__meta">
-                        {study.industry} · {study.location.split(',')[0]}
-                      </span>
+                    <ImageWithFallback src={study.image} alt="" className="cs-tab__img" />
+                    <span>
+                      <strong>{study.business}</strong>
+                      <em>{study.location.split(',')[0]}</em>
                     </span>
-                    <ChevronRight size={16} className="case-studies-nav__chevron" aria-hidden />
                   </button>
                 );
               })}
             </div>
-          </aside>
 
-          {/* Active case study */}
-          <div className="case-studies-detail" id="case-study-detail">
             <AnimatePresence mode="wait">
               <motion.article
                 key={activeStudy.id}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
+                transition={{ duration: 0.28 }}
+                className="cs-story"
+                id="case-study-detail"
               >
-                <div className="case-studies-detail__header">
-                  <div className="case-studies-detail__identity">
-                    <div className="case-studies-detail__avatar">
-                      <ImageWithFallback
-                        src={activeStudy.image}
-                        alt={activeStudy.author}
-                        className="case-studies-detail__avatar-img"
-                      />
-                    </div>
-                    <div>
-                      <p className="case-studies-detail__author">{activeStudy.author}</p>
-                      <p className="case-studies-detail__role">
-                        {activeStudy.role}, {activeStudy.business}
-                      </p>
-                      <p className="case-studies-detail__location">
-                        <MapPin size={14} aria-hidden />
-                        {activeStudy.location}
-                      </p>
-                    </div>
+                <div className="cs-story__main">
+                  <p className="cs-story__meta">
+                    <MapPin size={14} aria-hidden /> {activeStudy.location} · {activeStudy.industry}
+                  </p>
+                  <h2>{activeStudy.title}</h2>
+                  <p className="cs-story__summary">{activeStudy.summary}</p>
+                  <div className="cs-story__body">
+                    {activeStudy.paragraphs.map((paragraph, i) => (
+                      <div key={paragraph.slice(0, 32)} className="cs-step">
+                        <span>{['Before', 'With Mizan', 'Result'][i] ?? ''}</span>
+                        <p>{paragraph}</p>
+                      </div>
+                    ))}
                   </div>
-                  <span className="case-studies-detail__badge">{activeStudy.industry}</span>
                 </div>
 
-                <h2 className="case-studies-detail__title">{activeStudy.title}</h2>
-                <p className="case-studies-detail__summary">{activeStudy.summary}</p>
-
-                <div className="case-studies-detail__outcomes">
-                  {activeStudy.outcomes.map((item) => (
-                    <div key={item.label} className="case-studies-detail__outcome">
-                      <p className="case-studies-detail__outcome-value">{item.value}</p>
-                      <p className="case-studies-detail__outcome-label">{item.label}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="case-studies-detail__article">
-                  {activeStudy.paragraphs.map((paragraph) => (
-                    <p key={paragraph.slice(0, 32)}>{paragraph}</p>
-                  ))}
-                </div>
-
-                <blockquote className="case-studies-detail__quote">
-                  <Quote size={24} aria-hidden />
-                  <p>{activeStudy.quote}</p>
-                  <footer>
-                    {activeStudy.author}, {activeStudy.role} of {activeStudy.business}
-                  </footer>
-                </blockquote>
-
-                <div className="case-studies-detail__pager">
-                  <button type="button" onClick={() => selectStudy(prevStudy.id)}>
-                    <span>Previous</span>
-                    <strong>{prevStudy.business}</strong>
-                  </button>
-                  <button type="button" onClick={() => selectStudy(nextStudy.id)}>
-                    <span>Next</span>
-                    <strong>{nextStudy.business}</strong>
-                  </button>
-                </div>
+                <aside className="cs-story__side">
+                  <figure className="cs-quote">
+                    <Quote size={28} aria-hidden />
+                    <blockquote>{activeStudy.quote}</blockquote>
+                    <figcaption>
+                      <ImageWithFallback src={activeStudy.image} alt={activeStudy.author} className="cs-quote__img" />
+                      <span>
+                        <strong>{activeStudy.author}</strong>
+                        <em>
+                          {activeStudy.role}, {activeStudy.business}
+                        </em>
+                      </span>
+                    </figcaption>
+                  </figure>
+                  <div className="cs-outcomes">
+                    {activeStudy.outcomes.map((item) => (
+                      <div key={item.label}>
+                        <strong>{item.value}</strong>
+                        <span>{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="cs-pager">
+                    <button type="button" onClick={() => selectStudy(prevStudy.id)}>
+                      <ArrowLeft size={15} aria-hidden /> {prevStudy.business}
+                    </button>
+                    <button type="button" onClick={() => selectStudy(nextStudy.id)}>
+                      {nextStudy.business} <ArrowRight size={15} aria-hidden />
+                    </button>
+                  </div>
+                </aside>
               </motion.article>
             </AnimatePresence>
           </div>
-        </div>
+        </section>
 
-        <div className="case-studies-cta">
-          <div>
-            <h2>Want results like these?</h2>
-            <p>See how Mizan can become the operating system for your team.</p>
+        <section className="mz-cta hx-cta">
+          <div className="hx-hero__aurora" aria-hidden />
+          <div className="container-custom mz-cta__inner">
+            <h2>Be the next story.</h2>
+            <p>14 days free. Unlimited staff. Live in under 3 minutes.</p>
+            <div className="mz-hero__ctas mz-hero__ctas--center">
+              <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary mz-btn--lg">
+                Start free <ArrowRight size={18} aria-hidden />
+              </a>
+              <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--ghost mz-btn--lg">
+                Book a demo
+              </a>
+            </div>
           </div>
-          <a
-            href={CALENDLY_DEMO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="case-studies-cta__btn"
-          >
-            Book a demo
-            <ArrowRight size={18} />
-          </a>
-        </div>
-      </section>
-
+        </section>
+      </main>
       <Footer />
     </div>
   );

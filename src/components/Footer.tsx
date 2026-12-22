@@ -1,5 +1,5 @@
 import { Facebook, Linkedin } from 'lucide-react';
-import { CALENDLY_DEMO_URL } from '../lib/links';
+import { APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 
 function XIcon({ size = 20 }: { size?: number }) {
   return (
@@ -14,14 +14,13 @@ export function Footer() {
     product: [
       { name: 'Features', href: '/features' },
       { name: 'Pricing', href: '/pricing' },
-      { name: 'Case Studies', href: '/case-studies' },
+      { name: 'Customers', href: '/case-studies' },
       { name: 'Book a Demo', href: CALENDLY_DEMO_URL, external: true },
     ],
     company: [
       { name: 'Home', href: '/' },
-      { name: 'Blog', href: '/blog' },
       { name: 'Contact', href: '/contact' },
-      { name: 'Start Free Trial', href: '/contact' },
+      { name: 'Start free trial', href: APP_SIGNUP_URL },
     ],
     legal: [
       { name: 'Privacy Policy', href: '/privacy' },
@@ -30,7 +29,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-neutral-900 text-neutral-300">
+    <footer className="mz-footer text-neutral-300">
       <div className="container-custom py-12 md:py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           <div className="col-span-2">
@@ -39,8 +38,8 @@ export function Footer() {
               <span className="text-white font-semibold">Mizan AI</span>
             </a>
             <p className="text-neutral-400 mb-6 max-w-sm">
-              The intelligent operating system that automates business operations and unifies
-              scattered tools into one centralized execution hub.
+              The operations autopilot for restaurants and hospitality teams. Miya assigns the
+              work, follows up on WhatsApp and shows you what got done.
             </p>
             <div className="flex space-x-4">
               <a
@@ -118,12 +117,13 @@ export function Footer() {
 
         <div className="pt-8 border-t border-neutral-800">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <p className="text-neutral-400">© 2026 Mizan AI. All rights reserved.</p>
-            <p className="text-neutral-400">
-              Built for operators who want one hub to run their business.
-            </p>
+            <p className="text-neutral-400">© {new Date().getFullYear()} Mizan AI · heymizan.ai · All rights reserved.</p>
+            <p className="text-neutral-400">Made in Marrakech for hospitality teams everywhere.</p>
           </div>
         </div>
+      </div>
+      <div className="mz-footer__mark" aria-hidden>
+        Mizan AI
       </div>
     </footer>
   );

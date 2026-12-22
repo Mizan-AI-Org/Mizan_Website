@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CALENDLY_DEMO_URL } from '../lib/links';
+import { APP_LOGIN_URL, APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 import { getRouteFromLocation } from '../lib/routing';
 
+const DARK_HERO_PAGES = new Set(['home', 'features', 'case-studies', 'contact', 'pricing']);
+
 function isHomeRoute() {
-  return getRouteFromLocation().page === 'home';
+  return DARK_HERO_PAGES.has(getRouteFromLocation().page);
 }
 
 export function Navigation() {
@@ -33,8 +35,8 @@ export function Navigation() {
   const navLinks = [
     { name: 'Features', href: '/features' },
     { name: 'Pricing', href: '/pricing' },
-    { name: 'Case Studies', href: '/case-studies' },
-    { name: 'Blog', href: '/blog' },
+    { name: 'Customers', href: '/case-studies' },
+    { name: 'Contact', href: '/contact' },
   ];
 
   return (
@@ -46,14 +48,11 @@ export function Navigation() {
         <div className="site-nav__inner">
           <a href="/" className="site-nav__brand" aria-label="Mizan AI home">
             <img
-              src={useHeroNav ? '/logo-white.png' : '/logo.png'}
+              src="/logo.png"
               alt="Mizan AI logo"
               width={36}
               height={36}
               className="site-nav__logo"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/logo.png';
-              }}
             />
             <span className="site-nav__brand-text">Mizan AI</span>
           </a>
@@ -67,16 +66,19 @@ export function Navigation() {
           </div>
 
           <div className="site-nav__actions">
+            <a href={APP_LOGIN_URL} className="site-nav__demo site-nav__login">
+              Log in
+            </a>
             <a
               href={CALENDLY_DEMO_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="site-nav__demo"
             >
-              Book Demo
+              Book a demo
             </a>
-            <a href="/contact" className="site-nav__trial">
-              Start Free Trial
+            <a href={APP_SIGNUP_URL} className="site-nav__trial">
+              Start free
             </a>
           </div>
 
@@ -119,14 +121,17 @@ export function Navigation() {
                   className="site-nav__demo"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Book Demo
+                  Book a demo
+                </a>
+                <a href={APP_LOGIN_URL} className="site-nav__demo">
+                  Log in
                 </a>
                 <a
-                  href="/contact"
+                  href={APP_SIGNUP_URL}
                   className="site-nav__trial"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Start Free Trial
+                  Start free
                 </a>
               </div>
             </div>

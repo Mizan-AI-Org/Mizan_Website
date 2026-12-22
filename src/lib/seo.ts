@@ -1,4 +1,5 @@
-export const SITE_URL = 'https://heymizan.ai';
+/** The site's one public host: heymizan.ai redirects here, so every canonical URL uses it. */
+export const SITE_URL = 'https://www.heymizan.ai';
 export const SITE_NAME = 'Mizan AI';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 export const TWITTER_HANDLE = '@heymizan';
@@ -14,85 +15,80 @@ export type PageSeo = {
 };
 
 export const defaultSeo: PageSeo = {
-  title: 'Mizan AI | Intelligent Operating System for Business Operations',
+  title: 'Mizan AI | Run Your Entire Business on WhatsApp',
   description:
-    'Mizan AI is the intelligent OS that automates operations, unifies scattered tools into one execution hub, and runs scheduling, no-shows, and team performance through WhatsApp.',
+    'Mizan AI (heymizan.ai) runs restaurant and hospitality operations on WhatsApp. Miya, your AI operations manager, assigns tasks, follows up with staff, collects photo proof and escalates what needs you. Set up in under 3 minutes.',
   path: '/',
   keywords: [
     'Mizan AI',
-    'business operating system',
-    'staff scheduling software',
-    'WhatsApp team communication',
-    'operations automation',
-    'workforce management',
-    'no-show reduction',
-    'restaurant management software',
-    'multi-location operations',
+    'heymizan',
+    'Miya AI',
+    'restaurant operations software',
+    'WhatsApp staff management',
+    'hospitality operations platform',
+    'restaurant checklists app',
+    'staff scheduling WhatsApp',
+    'geolocation clock-in',
+    'restaurant software Morocco',
   ],
 };
 
 export const pageSeo: Record<string, PageSeo> = {
   home: defaultSeo,
   features: {
-    title: 'Features | Mizan AI Business Operating System',
+    title: 'Features | Mizan AI: Tasks, Checklists, Scheduling & Clock-in on WhatsApp',
     description:
-      'Explore Mizan AI features: AI scheduling, WhatsApp-first staff ops, labor cost control, performance analytics, and a centralized execution hub for your business.',
+      'Every Mizan AI module: tasks and accountability with photo proof, opening and closing checklists, shift scheduling, geolocation clock-in, HR files, incidents, sales, procurement and finance, all run through WhatsApp by Miya.',
     path: '/features',
     keywords: [
-      'AI staff scheduling',
-      'WhatsApp operations',
-      'labor cost optimization',
-      'business intelligence dashboard',
-      'workforce automation',
+      'restaurant task management',
+      'WhatsApp checklists',
+      'staff scheduling software',
+      'geolocation clock-in',
+      'restaurant procurement',
     ],
   },
   pricing: {
-    title: 'Pricing | Mizan AI Plans & Free Trial',
+    title: 'Pricing | Mizan AI from 490 MAD/month, unlimited staff',
     description:
-      'Simple, transparent Mizan AI pricing. Start a 14-day free trial. Starter, Pro, and Enterprise plans for teams of any size.',
+      'Mizan AI pricing: 490 MAD a month for the platform with Miya, unlimited staff and one location. Add only the modules you run. Every account starts with a 14-day free trial.',
     path: '/pricing',
     keywords: [
       'Mizan AI pricing',
-      'staff scheduling pricing',
-      'operations software cost',
-      'free trial scheduling software',
+      'restaurant software price Morocco',
+      'staff management software cost',
+      'WhatsApp operations pricing',
     ],
   },
   'case-studies': {
-    title: 'Case Studies | How Teams Run Operations with Mizan AI',
+    title: 'Case Studies | Restaurants running on Mizan AI',
     description:
-      'See how operators use Mizan AI to replace spreadsheet chaos, cut no-shows, and run scheduling and team communication from one WhatsApp-connected hub.',
+      'How restaurants in Marrakech, Casablanca and Benguerir replaced group chats and spreadsheets with Mizan AI: shifts, checklists and follow-ups run on WhatsApp.',
     path: '/case-studies',
-    keywords: [
-      'Mizan AI case studies',
-      'operations software success stories',
-      'WhatsApp scheduling results',
-    ],
+    keywords: ['Mizan AI case studies', 'restaurant operations results', 'WhatsApp scheduling results'],
   },
   contact: {
     title: 'Contact & Book a Demo | Mizan AI',
     description:
-      'Talk to the Mizan AI team about a free trial or personalized demo. Based in Marrakech, Morocco. Reach us at sales@heymizan.ai.',
+      'Talk to the Mizan AI team in Marrakech about a demo or a rollout across your locations. Email sales@heymizan.ai or message us on WhatsApp.',
     path: '/contact',
-    keywords: ['contact Mizan AI', 'book demo', 'sales heymizan'],
+    keywords: ['contact Mizan AI', 'book demo', 'heymizan sales'],
   },
   blog: {
-    title: 'Blog | Mizan AI Insights',
-    description:
-      'Expert insights and best practices for running operations on Mizan AI. Blog coming soon.',
+    title: 'Blog | Mizan AI',
+    description: 'Notes on running restaurant and hospitality operations with Mizan AI. Coming soon.',
     path: '/blog',
     noindex: true,
   },
   privacy: {
     title: 'Privacy Policy | Mizan AI',
     description:
-      'Read the Mizan AI Privacy Policy to learn how we collect, use, and protect your business and personal data.',
+      'How Mizan AI collects, uses and protects your business and personal data.',
     path: '/privacy',
   },
   terms: {
     title: 'Terms of Service | Mizan AI',
-    description:
-      'Review the Mizan AI Terms of Service governing use of our intelligent operating system and related services.',
+    description: 'The terms that govern your use of Mizan AI and related services.',
     path: '/terms',
   },
 };
@@ -108,8 +104,11 @@ export function organizationJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_NAME,
-    url: SITE_URL,
+    alternateName: ['heymizan', 'Mizan AI (heymizan.ai)'],
+    url: `${SITE_URL}/`,
     logo: `${SITE_URL}/logo.png`,
+    description:
+      'Mizan AI builds an AI operations platform for restaurants and hospitality teams, run through WhatsApp.',
     email: 'sales@heymizan.ai',
     telephone: '+212784476751',
     foundingDate: '2024',
@@ -142,19 +141,21 @@ export function softwareApplicationJsonLd() {
     '@type': 'SoftwareApplication',
     name: SITE_NAME,
     applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'Restaurant and hospitality operations',
     operatingSystem: 'Web, WhatsApp',
-    url: SITE_URL,
+    url: `${SITE_URL}/`,
     description: defaultSeo.description,
+    inLanguage: ['en', 'fr', 'ar'],
     offers: {
       '@type': 'Offer',
-      price: '99',
-      priceCurrency: 'USD',
-      description: 'Starter plan from $99/month with 14-day free trial',
+      price: '490',
+      priceCurrency: 'MAD',
+      description: 'Platform from 490 MAD a month excluding VAT, unlimited staff, 14-day free trial',
     },
     provider: {
       '@type': 'Organization',
       name: SITE_NAME,
-      url: SITE_URL,
+      url: `${SITE_URL}/`,
     },
   };
 }
@@ -164,7 +165,8 @@ export function websiteJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_NAME,
-    url: SITE_URL,
+    alternateName: 'heymizan',
+    url: `${SITE_URL}/`,
     description: defaultSeo.description,
     publisher: {
       '@type': 'Organization',

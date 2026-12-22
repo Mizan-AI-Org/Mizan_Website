@@ -1,331 +1,255 @@
 import type { ComponentType } from 'react';
 import { motion } from 'motion/react';
 import {
-  CheckCircle,
-  Sparkles,
   ArrowRight,
-  BarChart3,
-  CalendarClock,
-  Layers,
-  MessageCircle,
-  Trophy,
-  Plug,
+  Check,
+  ClipboardCheck,
+  MapPin,
+  Siren,
+  Package,
+  Wallet,
   Users,
-  TrendingUp,
-  Recycle,
+  MessageCircle,
+  Languages,
+  Mic,
+  Smartphone,
 } from 'lucide-react';
 import { Navigation } from '../components/Navigation';
 import { Footer } from '../components/Footer';
-import { CALENDLY_DEMO_URL } from '../lib/links';
+import { PageHero } from '../components/PageHero';
+import {
+  ChecklistMock,
+  ClockInMock,
+  IncidentMock,
+  StockMock,
+  PnlMock,
+  TeamMock,
+} from '../components/mocks/ModuleMocks';
+import { SetupBusiness, SetupModules, SetupTeam } from '../components/mocks/SetupMocks';
+import { APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 
-function WhatsAppIcon({ size = 24, className = '' }: { size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-    </svg>
-  );
-}
-
-type FeatureSection = {
-  category: string;
-  description: string;
-  image: string;
-  accent: 'emerald' | 'amber';
-  Icon: ComponentType<{ size?: number; className?: string }>;
-  features: { name: string; description: string }[];
+type Module = {
+  id: string;
+  label: string;
+  title: string;
+  text: string;
+  Icon: ComponentType<{ size?: number }>;
+  Mock: ComponentType;
+  points: { name: string; text: string }[];
 };
 
+const MODULES: Module[] = [
+  {
+    id: 'tasks',
+    label: 'Tasks & checklists',
+    title: 'Every task done, with proof.',
+    text: 'Opening, closing, cleaning and safety routines run on WhatsApp. Staff tick them off with a live photo, and you see who did what, and when.',
+    Icon: ClipboardCheck,
+    Mock: ChecklistMock,
+    points: [
+      { name: 'Checklists that repeat', text: 'Set a routine once; Miya sends it every shift to the right people.' },
+      { name: 'Photo proof in chat', text: 'Tasks close with a live photo, location or signature.' },
+      { name: 'Reservations & orders', text: 'Bookings and customer orders in one list, with reminders for the team.' },
+    ],
+  },
+  {
+    id: 'shifts',
+    label: 'Clock-in & shifts',
+    title: 'Clock-in from WhatsApp. Shifts that run themselves.',
+    text: 'Staff clock in with their live location and a selfie. No hardware, no app. Schedules, reminders and overtime alerts follow from there.',
+    Icon: MapPin,
+    Mock: ClockInMock,
+    points: [
+      { name: 'Geo clock-in', text: 'Live location plus selfie, checked against your venue.' },
+      { name: 'AI scheduling', text: 'Schedules built around staff rules, availability and your labour budget.' },
+      { name: 'Reminders & alerts', text: 'A reminder before each shift, and a warning before overtime or late starts.' },
+    ],
+  },
+  {
+    id: 'incidents',
+    label: 'Incidents & maintenance',
+    title: 'A voice note becomes a ticket.',
+    text: 'Anyone can report a problem in a voice note, in Darija, French, Arabic or English. Miya logs it, assigns it and follows up until it is fixed.',
+    Icon: Siren,
+    Mock: IncidentMock,
+    points: [
+      { name: 'Voice-to-ticket', text: 'Miya transcribes, files and routes every report.' },
+      { name: 'Escalation', text: 'Unresolved issues reach the right manager, with the reason.' },
+      { name: 'Announcements', text: 'One message to everyone, a role or a branch, delivered on WhatsApp.' },
+    ],
+  },
+  {
+    id: 'stock',
+    label: 'Stock & purchasing',
+    title: 'Never run out mid-service.',
+    text: 'Counts happen in chat. Miya spots what is running low and drafts the order with the right supplier, ready for you to approve.',
+    Icon: Package,
+    Mock: StockMock,
+    points: [
+      { name: 'Stock counts on WhatsApp', text: 'Staff count, Miya updates levels and value.' },
+      { name: 'Reorders by supplier', text: 'Low stock becomes a drafted purchase request.' },
+      { name: 'Approvals', text: 'Spending goes through your rules before anything is ordered.' },
+    ],
+  },
+  {
+    id: 'finance',
+    label: 'Sales & finance',
+    title: 'Know your numbers every day.',
+    text: 'Daily sales, food cost and labour cost in one view, fed by your POS, your invoices and your team’s hours.',
+    Icon: Wallet,
+    Mock: PnlMock,
+    points: [
+      { name: 'Profit & loss', text: 'A real P&L with food, labour and prime cost.' },
+      { name: 'Invoices & categories', text: 'Supplier invoices sorted by category automatically.' },
+      { name: 'POS connectors', text: 'Square, Clover, Lightspeed and Toast, or push sales through the API.' },
+    ],
+  },
+  {
+    id: 'team',
+    label: 'Team & HR',
+    title: 'A team that sees its own progress.',
+    text: 'Scorecards, swaps, time off and HR requests handled in chat, so managers approve in one tap and staff always know where they stand.',
+    Icon: Users,
+    Mock: TeamMock,
+    points: [
+      { name: 'Daily scorecards', text: 'Each person sees their done-on-time rate; managers see the whole team.' },
+      { name: 'Swaps & cover', text: 'Staff request a swap on WhatsApp; you approve in one tap.' },
+      { name: 'Time off & payslips', text: 'Leave requests, absences and documents, without the paperwork.' },
+    ],
+  },
+];
+
+const PILLARS = [
+  { Icon: Smartphone, title: 'Nothing to install', text: 'Your team already has WhatsApp.' },
+  { Icon: Languages, title: 'EN · FR · العربية', text: 'Miya answers in their language.' },
+  { Icon: Mic, title: 'Voice notes welcome', text: 'Talk instead of typing.' },
+  { Icon: MessageCircle, title: 'Managers too', text: 'Everything on the web is on WhatsApp.' },
+];
+
 export default function Features() {
-  const featureSections: FeatureSection[] = [
-    {
-      category: 'AI-Powered Business Intelligence',
-      description: 'Make data-driven decisions to directly increase margins and reduce loss.',
-      image: '/images/features/analytics_v2.png',
-      accent: 'emerald',
-      Icon: BarChart3,
-      features: [
-        {
-          name: 'Profitability Dashboard',
-          description: 'Real-time view of food cost, labor cost, prime cost.',
-        },
-        {
-          name: 'Centralized Document Hub',
-          description: 'Store manuals, training videos, and compliance docs.',
-        },
-        {
-          name: 'Geolocation Clock-In/Out',
-          description: 'Clock-in/out directly with your business location.',
-        },
-      ],
-    },
-    {
-      category: 'Labor & Cost Optimization',
-      description: 'Control your largest controllable cost. Save management time and avoid costly penalties.',
-      image: '/images/features/scheduling_v2.png',
-      accent: 'amber',
-      Icon: CalendarClock,
-      features: [
-        {
-          name: 'AI Staff Scheduling',
-          description:
-            'Auto-creates optimized schedules considering sales forecasts, staff rules, and labor budgets.',
-        },
-        {
-          name: 'Automated Time & Attendance',
-          description: 'Geolocation clock-in/out integrated directly with payroll.',
-        },
-        {
-          name: 'Overtime & Compliance Alerts',
-          description: 'Get warnings before labor law violations or budget overruns.',
-        },
-      ],
-    },
-    {
-      category: 'Operational Command Center',
-      description: 'Replace chaos with clarity. Have a single source of truth for your entire operation.',
-      image: '/images/features/ops_hub_v2.png',
-      accent: 'emerald',
-      Icon: Layers,
-      features: [
-        {
-          name: 'Unified Inbox',
-          description: 'See all staff communication, incident reports, and supplier updates in one place.',
-        },
-        {
-          name: 'Automated Task & Checklist System',
-          description: 'Ensure consistent opening, closing, and safety procedures.',
-        },
-        {
-          name: 'Connect to your Booking system',
-          description: 'Sync bookings and reservations directly to your system.',
-        },
-      ],
-    },
-    {
-      category: 'Performance & Engagement',
-      description: 'Increases staff satisfaction, motivation, and retention by providing visibility and growth.',
-      image: '/images/features/performance_v2.png',
-      accent: 'emerald',
-      Icon: Trophy,
-      features: [
-        {
-          name: 'Personal Performance Stats',
-          description: 'View own sales, tips, and task completion rates.',
-        },
-        {
-          name: 'Gamification & Recognition',
-          description: 'Badges and leaderboards for top performers.',
-        },
-        {
-          name: 'Micro-Training',
-          description: 'Receive daily 2-minute skill tips directly in WhatsApp.',
-        },
-      ],
-    },
-    {
-      category: 'WhatsApp-First Staff Hub',
-      description: 'Zero training. Use the tool they already have (WhatsApp) to save time and reduce friction.',
-      image: '/images/features/whatsapp_v2.png',
-      accent: 'emerald',
-      Icon: WhatsAppIcon,
-      features: [
-        {
-          name: 'Clock In/Out via WhatsApp',
-          description: 'Simple location-based verification in the app they already use.',
-        },
-        {
-          name: 'Shift Tasks & Checklists',
-          description: 'Receive and complete daily tasks directly in chat with photo proof.',
-        },
-        {
-          name: 'Voice-to-Ticket Reporting',
-          description: 'Report any issue via a voice note; AI logs it and alerts the right manager.',
-        },
-      ],
-    },
-    {
-      category: 'Intelligent Scheduling & Communication',
-      description: 'Empowers staff with clarity, improves team coordination, and reduces miscommunication.',
-      image: '/images/features/scheduling_comm_v2.png',
-      accent: 'amber',
-      Icon: MessageCircle,
-      features: [
-        {
-          name: 'Personalized Shift Alerts',
-          description: 'Get reminders with traffic and prep notes.',
-        },
-        {
-          name: 'In-App Team Chat',
-          description: 'Role-based channels without sharing personal numbers.',
-        },
-        {
-          name: 'Smart Shift Handover',
-          description: 'Digital pass-down of notes and tasks between shifts.',
-        },
-      ],
-    },
-  ];
-
-  const valueProps = [
-    { Icon: CalendarClock, text: 'Cut labor costs with AI-optimized scheduling' },
-    { Icon: Recycle, text: 'Reduce waste with predictive ordering' },
-    { Icon: MessageCircle, text: 'Achieve staff adoption with WhatsApp-first workflows' },
-    { Icon: BarChart3, text: 'Make decisions from a unified dashboard, not guesswork' },
-  ];
-
-  const steps = [
-    {
-      step: '1',
-      title: 'Connect Your Systems',
-      description: 'Link your POS, payroll, and existing tools. Our team handles the setup.',
-      Icon: Plug,
-    },
-    {
-      step: '2',
-      title: 'Onboard Your Team',
-      description: 'Staff receive WhatsApp invites and start using Mizan immediately. Zero training needed.',
-      Icon: Users,
-    },
-    {
-      step: '3',
-      title: 'Optimize & Grow',
-      description: 'Watch real-time insights, reduce costs, and improve operations from day one.',
-      Icon: TrendingUp,
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-white">
+    <div className="mz-home">
       <Navigation />
+      <main id="main-content">
+        <PageHero
+          eyebrow="Every module, one system"
+          title={
+            <>
+              Everything your business runs, <span className="hx-accent">run by Miya.</span>
+            </>
+          }
+          lede="Tasks, shifts, clock-in, incidents, stock, finance and HR in one place. Your staff use WhatsApp; you use WhatsApp or the web."
+        >
+          <nav className="fx-chips" aria-label="Modules">
+            {MODULES.map(({ id, label, Icon }) => (
+              <a key={id} href={`#${id}`} className="fx-chip">
+                <Icon size={15} /> {label}
+              </a>
+            ))}
+          </nav>
+        </PageHero>
 
-      <section className="features-page">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="features-page__intro"
-          >
-            <p className="features-page__eyebrow">
-              <Sparkles size={14} aria-hidden />
-              Next-Gen Business OS
-            </p>
-            <h1>
-              The Intelligent Operating System for Your Business
-            </h1>
-            <p className="features-page__lede">
-              Automate operations, unify scattered tools into one execution hub, and empower your team
-              through WhatsApp.
-            </p>
-          </motion.div>
-
-          <div className="features-page__values">
-            {valueProps.map((prop, index) => (
-              <motion.div
-                key={prop.text}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 * index }}
-                className="features-page__value"
-              >
-                <span className="features-page__value-icon">
-                  <prop.Icon size={18} aria-hidden />
-                </span>
-                <p>{prop.text}</p>
-              </motion.div>
+        <section className="fx-pillars">
+          <div className="container-custom fx-pillars__grid">
+            {PILLARS.map(({ Icon, title, text }) => (
+              <div key={title} className="fx-pillar">
+                <Icon size={20} aria-hidden />
+                <div>
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                </div>
+              </div>
             ))}
           </div>
+        </section>
 
-          <div className="features-page__grid">
-            {featureSections.map((section, sectionIndex) => (
-              <motion.article
-                key={section.category}
-                initial={{ opacity: 0, y: 20 }}
+        {MODULES.map((m, i) => (
+          <section key={m.id} id={m.id} className={`fx-module ${i % 2 ? 'fx-module--alt' : ''}`}>
+            <div className="container-custom fx-module__inner">
+              <motion.div
+                initial={{ opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: Math.min(sectionIndex * 0.05, 0.2) }}
-                className={`features-block features-block--${section.accent}`}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ duration: 0.6 }}
+                className="fx-module__copy"
               >
-                <div className="features-block__top">
-                  <div className="features-block__copy">
-                    <div className="features-block__title-row">
-                      <span className="features-block__icon">
-                        <section.Icon size={22} aria-hidden />
+                <p className="fx-module__label">
+                  <m.Icon size={16} /> {m.label}
+                </p>
+                <h2>{m.title}</h2>
+                <p className="fx-module__text">{m.text}</p>
+                <ul className="fx-module__points">
+                  {m.points.map((p) => (
+                    <li key={p.name}>
+                      <span className="fx-check">
+                        <Check size={13} aria-hidden />
                       </span>
-                      <h2>{section.category}</h2>
-                    </div>
-                    <p>{section.description}</p>
-                  </div>
-                  <div className="features-block__media">
-                    <img src={section.image} alt="" />
-                  </div>
-                </div>
-
-                <ul className="features-block__list">
-                  {section.features.map((feature) => (
-                    <li key={feature.name}>
-                      <CheckCircle size={16} aria-hidden />
                       <div>
-                        <strong>{feature.name}</strong>
-                        <span>{feature.description}</span>
+                        <strong>{p.name}</strong>
+                        <span>{p.text}</span>
                       </div>
                     </li>
                   ))}
                 </ul>
-              </motion.article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="features-steps">
-        <div className="container-custom">
-          <div className="features-steps__intro">
-            <h2>How it works</h2>
-            <p>Get started with Mizan in three simple steps</p>
-          </div>
-
-          <div className="features-steps__grid">
-            {steps.map((item, index) => (
-              <motion.div
-                key={item.step}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.08 }}
-                className="features-steps__card"
-              >
-                <span className="features-steps__num">{item.step}</span>
-                <span className="features-steps__icon">
-                  <item.Icon size={22} aria-hidden />
-                </span>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
               </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="features-cta">
-        <div className="container-custom">
-          <div className="features-cta__inner">
-            <div>
-              <h2>See Mizan in action</h2>
-              <p>Book a demo and we'll walk you through the OS built for your operations.</p>
+              <motion.div
+                initial={{ opacity: 0, y: 30, scale: 0.98 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ duration: 0.7, delay: 0.1 }}
+                className="fx-module__visual"
+                aria-hidden
+              >
+                <m.Mock />
+              </motion.div>
             </div>
-            <a
-              href={CALENDLY_DEMO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="features-cta__btn"
-            >
-              Book a demo
-              <ArrowRight size={18} />
-            </a>
-          </div>
-        </div>
-      </section>
+          </section>
+        ))}
 
+        <section className="mz-section mz-section--mint">
+          <div className="container-custom">
+            <div className="mz-section__head">
+              <p className="mz-eyebrow">How it works</p>
+              <h2>Live in under 3 minutes.</h2>
+              <p>Create your account, choose your modules, invite your team on WhatsApp.</p>
+            </div>
+            <div className="hx-setup">
+              {[
+                { n: '1', t: 'Create your account', d: 'Pick your business type; Miya loads starter automations.', C: SetupBusiness },
+                { n: '2', t: 'Choose your modules', d: 'Switch on only what you run.', C: SetupModules },
+                { n: '3', t: 'Invite your team', d: 'Everyone gets a WhatsApp. No training.', C: SetupTeam },
+              ].map(({ n, t, d, C }) => (
+                <figure key={n} className="hx-setup__step">
+                  <C />
+                  <figcaption>
+                    <span>{n}</span>
+                    <div>
+                      <strong>{t}</strong>
+                      <p>{d}</p>
+                    </div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mz-cta hx-cta">
+          <div className="hx-hero__aurora" aria-hidden />
+          <div className="container-custom mz-cta__inner">
+            <h2>See it run your next shift.</h2>
+            <p>14 days free. Unlimited staff. Pay only for the modules you switch on.</p>
+            <div className="mz-hero__ctas mz-hero__ctas--center">
+              <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary mz-btn--lg">
+                Start free <ArrowRight size={18} aria-hidden />
+              </a>
+              <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--ghost mz-btn--lg">
+                Book a demo
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
       <Footer />
     </div>
   );

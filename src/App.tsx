@@ -54,7 +54,7 @@ export default function App() {
       return {
         ...base,
         title: `${pretty} Case Study | Mizan AI`,
-        description: `See how ${pretty} uses Mizan AI to automate operations, schedule staff, and run team communication through WhatsApp.`,
+        description: `How ${pretty} runs shifts, checklists and team follow-up on WhatsApp with Mizan AI.`,
         path: `/case-studies/${subpath}`,
         type: "article" as const,
       };
@@ -88,8 +88,8 @@ export default function App() {
     if (page === "blog") {
       return (
         <ComingSoon
-          title="Blog Coming Soon"
-          description="Our blog is on its way! Soon you'll find expert insights, industry trends, and best practices for running operations on Mizan. Stay tuned!"
+          title="Blog coming soon"
+          description="Notes from the floor on running restaurant and hospitality operations with Mizan AI. Coming soon."
         />
       );
     }

@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { motion } from 'motion/react';
-import { Send, CheckCircle2, Mail, Phone, MapPin, Check } from 'lucide-react';
+import { Send, CheckCircle2, Mail, Phone, MapPin, Check, MessageCircle, CalendarDays, Plus, Minus } from 'lucide-react';
+import { PageHero } from '../components/PageHero';
 import { Navigation } from '../components/Navigation';
 import { Footer } from '../components/Footer';
 import { Input } from '../components/ui/input';
@@ -14,6 +15,7 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { useState } from 'react';
+import { CALENDLY_DEMO_URL, SALES_EMAIL, SALES_WHATSAPP_URL } from '../lib/links';
 
 export default function Contact() {
   const [locations, setLocations] = useState('');
@@ -22,6 +24,7 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [mailFallback, setMailFallback] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -37,43 +40,64 @@ export default function Contact() {
     setIsSubmitting(true);
 
     const formData = new FormData(form);
+    if (formData.get('bot-field')) {
+      setIsSubmitting(false);
+      return;
+    }
+
+    const formspreeId = import.meta.env.VITE_FORMSPREE_ID;
+
+    // Without a form service configured, hand the enquiry to the visitor's email app,
+    // already addressed to sales and filled in, so no lead is ever lost to a failed POST.
+    if (!formspreeId) {
+      const field = (key: string) => String(formData.get(key) ?? '').trim();
+      const body = [
+        `Name: ${field('firstName')} ${field('lastName')}`.trim(),
+        `Email: ${field('email')}`,
+        `Phone / WhatsApp: ${field('phone')}`,
+        `Business: ${field('businessName')}`,
+        `Locations: ${locations}`,
+        `Employees: ${employees}`,
+        `Interested in: ${interest}`,
+        '',
+        field('message'),
+      ].join('\n');
+      const subject = `Mizan AI enquiry: ${field('businessName') || field('firstName')}`;
+      window.location.href = `mailto:${SALES_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setMailFallback(true);
+      setShowSuccess(true);
+      setIsSubmitting(false);
+      return;
+    }
 
     const params = new URLSearchParams();
     formData.forEach((value, key) => {
       params.append(key, typeof value === 'string' ? value : (value as File).name);
     });
 
-    const formspreeId = import.meta.env.VITE_FORMSPREE_ID;
-    const url = formspreeId
-      ? `https://formspree.io/f/${formspreeId}`
-      : (window.location.pathname || '/');
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    };
-    if (formspreeId) {
-      headers['Accept'] = 'application/json';
-    }
-
     try {
-      const response = await fetch(url, {
+      const response = await fetch(`https://formspree.io/f/${formspreeId}`, {
         method: 'POST',
-        headers,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Accept: 'application/json',
+        },
         body: params.toString(),
       });
 
       if (response.ok) {
+        setMailFallback(false);
         setShowSuccess(true);
         form.reset();
         setLocations('');
         setEmployees('');
         setInterest('');
       } else {
-        const text = await response.text();
-        console.error('Form submission failed:', response.status, text);
-        setErrorMessage('Something went wrong. Please try again or contact us directly.');
+        setErrorMessage(
+          `Something went wrong. Please email us at ${SALES_EMAIL} or message us on WhatsApp.`
+        );
       }
-    } catch (err) {
-      console.error('Form submission error:', err);
+    } catch {
       setErrorMessage('Network error. Please check your connection and try again.');
     } finally {
       setIsSubmitting(false);
@@ -81,21 +105,30 @@ export default function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="mz-home">
       <Navigation />
 
-      <section className="contact-page">
+      <PageHero
+        eyebrow="Contact"
+        title={
+          <>
+            Let's talk about <span className="hx-accent">your business.</span>
+          </>
+        }
+        lede="A demo, a rollout across your locations, or a question about Miya. We reply within one business day, usually much sooner."
+      >
+        <div className="ct-quick">
+          <a href={SALES_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--primary mz-btn--lg">
+            <MessageCircle size={18} aria-hidden /> Chat on WhatsApp
+          </a>
+          <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--ghost mz-btn--lg">
+            <CalendarDays size={18} aria-hidden /> Book a 30-min demo
+          </a>
+        </div>
+      </PageHero>
+
+      <section className="contact-page ct">
         <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="contact-page__intro"
-          >
-            <h1>Let's talk about your business</h1>
-            <p>
-              Ready for a free trial or a personalized demo? Reach out and we'll help you get started.
-            </p>
-          </motion.div>
 
           <div className="contact-page__layout">
             <motion.div
@@ -104,7 +137,8 @@ export default function Contact() {
               transition={{ delay: 0.08 }}
               className="contact-form-panel"
             >
-              <h2>Get in touch</h2>
+              <h2>Send us a message</h2>
+              <p className="ct-sub">Tell us a little about your business and we will tailor the demo.</p>
 
               {showSuccess ? (
                 <motion.div
@@ -122,10 +156,20 @@ export default function Contact() {
                   >
                     <CheckCircle2 size={36} />
                   </motion.div>
-                  <h3>Message sent successfully</h3>
+                  <h3>{mailFallback ? 'Your email is ready to send' : 'Message sent'}</h3>
                   <p>
-                    Thank you for reaching out. We've received your inquiry and our team will get back
-                    to you shortly.
+                    {mailFallback ? (
+                      <>
+                        We opened your email app with your details filled in. Press send and we'll
+                        reply within one business day. Prefer chat?{' '}
+                        <a href={SALES_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                          Message us on WhatsApp
+                        </a>
+                        .
+                      </>
+                    ) : (
+                      "Thanks for reaching out. We'll get back to you within one business day."
+                    )}
                   </p>
                   <button
                     type="button"
@@ -142,8 +186,6 @@ export default function Contact() {
                   className="contact-form"
                   name="contact"
                   method="POST"
-                  data-netlify="true"
-                  netlify-honeypot="bot-field"
                   onSubmit={handleSubmit}
                 >
                   {errorMessage && (
@@ -189,7 +231,7 @@ export default function Contact() {
                         id="phone"
                         name="phone"
                         type="tel"
-                        placeholder="+1 (555) 000-0000"
+                        placeholder="+212 6 00 00 00 00"
                         pattern="^[+()\-\s\d]{7,}$"
                       />
                     </div>
@@ -295,7 +337,7 @@ export default function Contact() {
                     <div>
                       <strong>Phone</strong>
                       <a href="tel:+212784476751">+212 784476751</a>
-                      <span>Mon-Fri, 9am-6pm EST</span>
+                      <span>Mon–Fri, 9:00–18:00 Morocco time</span>
                     </div>
                   </li>
                   <li>
@@ -314,10 +356,10 @@ export default function Contact() {
                 <h3>Why choose Mizan?</h3>
                 <ul className="contact-aside__benefits">
                   {[
-                    '14-day free trial with full features',
-                    'Setup and training included',
-                    'Dedicated customer success team',
-                    'No long-term contracts',
+                    '14-day free trial, no card required',
+                    'Set up in under 3 minutes',
+                    'Unlimited staff on every plan',
+                    'Monthly billing, cancel any time',
                   ].map((item) => (
                     <li key={item}>
                       <Check size={16} />
@@ -330,7 +372,7 @@ export default function Contact() {
               <div className="contact-aside__card contact-aside__card--accent">
                 <h3>Response time</h3>
                 <p>
-                  We typically respond to all inquiries within 5 minutes during office hours.
+                  We reply to every enquiry within one business day, usually much sooner.
                 </p>
                 <p>
                   Existing customers can reach us 24/7 on{' '}
@@ -342,47 +384,59 @@ export default function Contact() {
         </div>
       </section>
 
-      <section className="contact-faq">
-        <div className="container-custom">
-          <div className="contact-faq__intro">
-            <h2>Quick answers</h2>
-            <p>Frequently asked questions about getting started</p>
+      <section className="mz-section mz-section--sand">
+        <div className="container-custom mz-faq-wrap">
+          <div className="mz-section__head mz-section__head--left">
+            <p className="mz-eyebrow">Quick answers</p>
+            <h2>Before you write</h2>
+            <p>The questions we hear most from new teams.</p>
           </div>
-
-          <div className="contact-faq__grid">
-            <div>
-              <h4>How long does setup take?</h4>
-              <p>
-                Most businesses are up and running within 30 minutes. We handle the technical setup
-                and provide training for your team.
-              </p>
-            </div>
-            <div>
-              <h4>Do you integrate with my POS?</h4>
-              <p>
-                We integrate with major POS systems including Toast, Square, Clover, and more.
-                Contact us to confirm your specific system.
-              </p>
-            </div>
-            <div>
-              <h4>What if I need help after setup?</h4>
-              <p>
-                You'll have access to our support team via email, chat, and phone. We also provide
-                documentation and training materials.
-              </p>
-            </div>
-            <div>
-              <h4>Can I try before committing?</h4>
-              <p>
-                Yes. Our 14-day free trial gives you full access to all features. No credit card
-                required to start.
-              </p>
-            </div>
-          </div>
+          <ContactFaq />
         </div>
       </section>
 
       <Footer />
+    </div>
+  );
+}
+
+const CONTACT_FAQS = [
+  {
+    q: 'How long does setup take?',
+    a: 'Under 3 minutes to create your account, pick your modules and invite your team on WhatsApp. For groups, we plan the rollout with you.',
+  },
+  {
+    q: 'Do you integrate with my POS?',
+    a: "Mizan has connectors for Square, Clover, Lightspeed and Toast, and other systems can push sales through our API. Tell us what you use and we'll confirm it for your setup.",
+  },
+  {
+    q: 'What if I need help after setup?',
+    a: 'Ask Miya first: she knows the product. Our team is on WhatsApp and email for anything else.',
+  },
+  {
+    q: 'Can I try before committing?',
+    a: 'Yes. Every account starts with 14 days free with the modules you choose. No credit card required.',
+  },
+];
+
+function ContactFaq() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <div className="mz-faq">
+      {CONTACT_FAQS.map((item, i) => {
+        const isOpen = open === i;
+        return (
+          <div key={item.q} className={`mz-faq__item ${isOpen ? 'is-open' : ''}`}>
+            <button type="button" className="mz-faq__q" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
+              <span>{item.q}</span>
+              {isOpen ? <Minus size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
+            </button>
+            <div className="mz-faq__a" hidden={!isOpen}>
+              <p>{item.a}</p>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -1,391 +1,316 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, X, ArrowRight } from 'lucide-react';
+import { ArrowRight, Check, Minus, Plus } from 'lucide-react';
 import { Navigation } from '../components/Navigation';
 import { Footer } from '../components/Footer';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '../components/ui/accordion';
 import { faqJsonLd } from '../lib/seo';
+import { APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
+
+/* Prices mirror the app's billing defaults (MAD, excluding VAT). Yearly = 10 months. */
+const PLATFORM = 490;
+const EXTRA_LOCATION = 290;
+const VAT = 0.2;
+
+type Bundle = {
+  key: 'workforce' | 'execution' | 'business';
+  name: string;
+  price: number;
+  separately: number;
+  pitch: string;
+  modules: { name: string; text: string }[];
+};
+
+const BUNDLES: Bundle[] = [
+  {
+    key: 'workforce',
+    name: 'Workforce',
+    price: 590,
+    separately: 760,
+    pitch: 'Know who is working, where and when.',
+    modules: [
+      { name: 'Geolocation clock-in', text: 'Clock in on WhatsApp with live location and a selfie' },
+      { name: 'Attendance & timesheets', text: 'Lateness alerts, daily and monthly recaps' },
+      { name: 'Scheduling & shifts', text: 'Rotas, swaps and cover, sent to each person' },
+      { name: 'HR & staff files', text: 'Absences, time off, payslips and certificates' },
+    ],
+  },
+  {
+    key: 'execution',
+    name: 'Execution',
+    price: 490,
+    separately: 670,
+    pitch: 'Make sure the work actually gets done.',
+    modules: [
+      { name: 'Processes & checklists', text: 'Opening, closing and quality, step by step with photo proof' },
+      { name: 'Accountability', text: 'Proof of work, "I can\'t" with a reason, escalation, scorecards' },
+      { name: 'Staff incident reporting', text: 'Report by voice, photo or text; routed to the right owner' },
+    ],
+  },
+  {
+    key: 'business',
+    name: 'Business',
+    price: 790,
+    separately: 1060,
+    pitch: 'Run the numbers behind the service.',
+    modules: [
+      { name: 'Sales & POS', text: 'Daily sales and forecasts' },
+      { name: 'Reservations & orders', text: 'Bookings and customer orders in one list' },
+      { name: 'Procurement & stock', text: 'Buy lists, suppliers, stock counts and costs' },
+      { name: 'Finance', text: 'Invoices by category and a real P&L' },
+    ],
+  },
+];
+
+const PLATFORM_INCLUDES = [
+  'Miya, your AI operations manager, on WhatsApp and the web',
+  'Tasks, projects, live operations and approvals',
+  'Unlimited staff and one location',
+  'English, French and Arabic',
+  'Dashboard, reports and a daily debrief',
+];
+
+const PRICING_FAQS = [
+  {
+    question: 'How does the free trial work?',
+    answer:
+      'Every new account gets 14 days with the modules you choose. You can change modules during the trial. Your first invoice only covers what you keep after the trial ends.',
+  },
+  {
+    question: 'Do you charge per employee?',
+    answer:
+      'No. Staff are unlimited on every plan. You pay for the platform, the modules you switch on and any extra locations.',
+  },
+  {
+    question: 'Can I add or remove modules later?',
+    answer:
+      'Yes, at any time from Settings or by asking Miya. A module added mid-month is charged for the days left. A module you remove stays on until the end of the period you paid for.',
+  },
+  {
+    question: 'How do I pay?',
+    answer:
+      'We send a monthly or yearly invoice in MAD, payable by bank transfer. Prices on this page exclude VAT (20%), which is added on the invoice.',
+  },
+  {
+    question: 'Is there a discount for paying yearly?',
+    answer: 'Yes. Paying yearly costs 10 months instead of 12, so two months are free.',
+  },
+  {
+    question: 'We have many locations. Do you offer custom pricing?',
+    answer:
+      'Each extra location is 290 MAD a month. For groups and franchises with many sites, contact us for volume pricing and a guided rollout.',
+  },
+];
+
+function mad(n: number) {
+  return new Intl.NumberFormat('en-US').format(Math.round(n));
+}
 
 export default function Pricing() {
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+  const [yearly, setYearly] = useState(false);
+  const [chosen, setChosen] = useState<Record<Bundle['key'], boolean>>({
+    workforce: true,
+    execution: true,
+    business: false,
+  });
+  const [locations, setLocations] = useState(1);
 
-  const plans = [
-    {
-      name: 'Starter',
-      description: 'Perfect for single-location businesses getting started',
-      monthlyPrice: 99,
-      annualPrice: 89,
-      maxEmployees: 15,
-      employeeLabel: 'Up to 15 employees',
-      features: [
-        'AI-Powered Scheduling',
-        'Employee Availability & Time-Off',
-        'Basic Labor Cost Tracking',
-        'Shift Swaps & Covers',
-        'Email & SMS Notifications',
-        'Email Support (48-hour response)',
-      ],
-      notIncluded: [
-        'Advanced Labor Analytics',
-        'Multi-Location Dashboard',
-        'API Access',
-        'Priority Support',
-      ],
-      recommended: false,
-    },
-    {
-      name: 'Pro',
-      description: 'For growing businesses that need insights and control',
-      monthlyPrice: 189,
-      annualPrice: 169,
-      maxEmployees: 50,
-      employeeLabel: 'Up to 50 employees',
-      features: [
-        'Everything in Starter',
-        'Advanced Labor Analytics',
-        'Performance & Sales Integration',
-        'Forecast-Based Scheduling',
-        'Multi-Location Dashboard (up to 3)',
-        'Advanced Compliance',
-        'Priority Support (24-hour response)',
-        'API Access (Toast, Square, etc.)',
-      ],
-      notIncluded: [
-        'Unlimited Locations',
-        'Dedicated Account Manager',
-      ],
-      recommended: true,
-    },
-    {
-      name: 'Enterprise',
-      description: 'For multi-location groups & franchises',
-      monthlyPrice: null,
-      annualPrice: null,
-      maxEmployees: null,
-      employeeLabel: 'Unlimited employees & locations',
-      features: [
-        'Everything in Pro',
-        'Unlimited Locations',
-        'Unlimited employees',
-        'Consolidated Group Reporting',
-        'Custom Integrations',
-        'Dedicated Account Manager',
-        'Custom Training & Onboarding',
-        'SLA Guarantee (99.9% uptime)',
-        'Advanced Security & SSO',
-      ],
-      notIncluded: [],
-      recommended: false,
-    },
-  ];
+  const monthly = useMemo(() => {
+    const bundles = BUNDLES.filter((b) => chosen[b.key]).reduce((sum, b) => sum + b.price, 0);
+    return PLATFORM + bundles + Math.max(0, locations - 1) * EXTRA_LOCATION;
+  }, [chosen, locations]);
 
-
-  const getPrice = (plan: typeof plans[0]) => {
-    if (plan.monthlyPrice === null) return null;
-    return billingCycle === 'annual' ? plan.annualPrice : plan.monthlyPrice;
-  };
-
-  const faqs = [
-    {
-      question: 'How does the 14-day free trial work?',
-      answer: 'Start using Mizan immediately with full access to all features. No credit card required. After 14 days, choose a plan that fits your needs or continue with our free tier.',
-    },
-    {
-      question: 'Can I change plans later?',
-      answer: 'Absolutely! You can upgrade or downgrade your plan at any time. Changes take effect immediately, and we\'ll prorate any charges.',
-    },
-    {
-      question: 'What counts as an employee?',
-      answer: 'An employee is any team member who needs to be scheduled, tracked, or managed in the system. This includes full-time, part-time, and seasonal staff.',
-    },
-    {
-      question: 'Is there a setup fee?',
-      answer: 'No setup fees, ever. We include onboarding and training with all plans to ensure your success.',
-    },
-    {
-      question: 'What payment methods do you accept?',
-      answer: 'We accept all major credit cards (Visa, Mastercard, American Express) and ACH/bank transfers for annual plans.',
-    },
-    {
-      question: 'Can I cancel anytime?',
-      answer: 'Yes, you can cancel your subscription at any time. No long-term contracts or cancellation fees. Your data is always yours to export.',
-    },
-    {
-      question: 'Do you offer discounts for annual billing?',
-      answer: 'Yes! Save 15% when you pay annually. That\'s like getting almost 2 months free.',
-    },
-    {
-      question: 'What kind of support is included?',
-      answer: 'All plans include email support. Pro and Enterprise plans get priority support with faster response times. Enterprise customers get a dedicated account manager.',
-    },
-    {
-      question: 'How does Mizan AI help with staff scheduling?',
-      answer: 'Mizan AI uses intelligent algorithms to create optimized schedules based on staff availability, skills, labor costs, and historical demand patterns. It can reduce scheduling time by up to 70%.',
-    },
-    {
-      question: 'Can I communicate with my team through WhatsApp?',
-      answer: 'Yes! Mizan AI integrates seamlessly with WhatsApp, allowing you to send schedules, shift reminders, and updates directly to your team. It also supports voice notes and interactive checklists.',
-    },
-    {
-      question: 'How does the incident management system work?',
-      answer: 'Staff can report incidents through voice notes or text via WhatsApp. The AI transcribes, categorizes, and creates tickets automatically on your manager dashboard for review and action.',
-    },
-    {
-      question: 'How secure is my business data?',
-      answer: 'We take security seriously. All data is encrypted in transit and at rest, and we comply with industry-standard security practices to protect your business information.',
-    },
-  ];
-
-  useEffect(() => {
-    const id = 'pricing-faq-jsonld';
-    let el = document.getElementById(id) as HTMLScriptElement | null;
-    if (!el) {
-      el = document.createElement('script');
-      el.id = id;
-      el.type = 'application/ld+json';
-      document.head.appendChild(el);
-    }
-    el.textContent = JSON.stringify(faqJsonLd(faqs));
-    return () => {
-      el?.remove();
-    };
-  }, []);
+  const shown = yearly ? monthly * 10 : monthly;
+  const per = yearly ? '/ year' : '/ month';
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="mz-page">
       <Navigation />
-
-      <section className="pricing-page">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="pricing-page__intro"
-          >
-            <h1>Simple, transparent pricing</h1>
-            <p>
-              Choose the plan that's right for your business. Start with a 14-day free trial.
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(PRICING_FAQS)) }}
+      />
+      <main id="main-content">
+        <header className="mz-pagehead hx-hero hx-pagehero mz-pagehead--dark">
+          <div className="hx-hero__aurora" aria-hidden />
+          <div className="hx-hero__grid-bg" aria-hidden />
+          <div className="container-custom">
+            <p className="mz-eyebrow mz-eyebrow--dark">
+              <span className="mz-dot" aria-hidden /> Pricing
             </p>
-
-            <div className="pricing-toggle" role="group" aria-label="Billing cycle">
+            <h1 className="hx-pagehero__title">
+              One platform. Unlimited staff. <span className="hx-accent">Only what you run.</span>
+            </h1>
+            <p>
+              Start with Miya and the platform, then add what your business needs. 14 days free,
+              no card required.
+            </p>
+            <div className="mz-toggle" role="group" aria-label="Billing period">
               <button
                 type="button"
-                onClick={() => setBillingCycle('monthly')}
-                className={billingCycle === 'monthly' ? 'is-active' : ''}
+                className={!yearly ? 'is-active' : ''}
+                aria-pressed={!yearly}
+                onClick={() => setYearly(false)}
               >
                 Monthly
               </button>
               <button
                 type="button"
-                onClick={() => setBillingCycle('annual')}
-                className={billingCycle === 'annual' ? 'is-active' : ''}
+                className={yearly ? 'is-active' : ''}
+                aria-pressed={yearly}
+                onClick={() => setYearly(true)}
               >
-                Annual
-                <span className="pricing-toggle__save">Save 15%</span>
+                Yearly <span>2 months free</span>
               </button>
             </div>
-          </motion.div>
+          </div>
+        </header>
 
-          <div className="pricing-plans__grid">
-            {plans.map((plan, index) => {
-              const price = getPrice(plan);
-              const isRecommended = plan.recommended;
+        <section className="mz-section mz-section--tight">
+          <div className="container-custom mz-price-grid">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mz-price-platform"
+            >
+              <p className="mz-price-platform__label">Mizan platform · always included</p>
+              <p className="mz-price-platform__price">
+                <strong>{mad(yearly ? PLATFORM * 10 : PLATFORM)}</strong> MAD <span>{per}</span>
+              </p>
+              <ul>
+                {PLATFORM_INCLUDES.map((item) => (
+                  <li key={item}>
+                    <Check size={16} aria-hidden /> {item}
+                  </li>
+                ))}
+              </ul>
+              <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary">
+                Start free for 14 days <ArrowRight size={18} aria-hidden />
+              </a>
+              <p className="mz-price-platform__note">Prices exclude VAT. Extra locations {EXTRA_LOCATION} MAD / month each.</p>
+            </motion.div>
 
-              return (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className={`pricing-card ${isRecommended ? 'pricing-card--featured' : ''}`}
+            <div className="mz-bundles">
+              {BUNDLES.map((b, i) => (
+                <motion.label
+                  key={b.key}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 * (i + 1) }}
+                  className={`mz-bundle ${chosen[b.key] ? 'is-on' : ''}`}
                 >
-                  {isRecommended && (
-                    <div className="pricing-card__badge">Most Popular</div>
-                  )}
-
-                  <div className="pricing-card__head">
-                    <h3>{plan.name}</h3>
-                    <p>{plan.description}</p>
+                  <input
+                    type="checkbox"
+                    checked={chosen[b.key]}
+                    onChange={(e) => setChosen((c) => ({ ...c, [b.key]: e.target.checked }))}
+                  />
+                  <div className="mz-bundle__head">
+                    <span className="mz-bundle__check" aria-hidden>
+                      <Check size={14} />
+                    </span>
+                    <div>
+                      <h2>{b.name}</h2>
+                      <p>{b.pitch}</p>
+                    </div>
+                    <div className="mz-bundle__price">
+                      <strong>+{mad(yearly ? b.price * 10 : b.price)}</strong>
+                      <span>MAD {per}</span>
+                      <em>{mad(yearly ? b.separately * 10 : b.separately)} if bought separately</em>
+                    </div>
                   </div>
-
-                  <div className="pricing-card__price">
-                    {price !== null ? (
-                      <>
-                        <div className="pricing-card__amount">
-                          <span className="pricing-card__dollars">${price}</span>
-                          <span className="pricing-card__period">/month</span>
-                        </div>
-                        {billingCycle === 'annual' && (
-                          <p className="pricing-card__billed">Billed annually</p>
-                        )}
-                        <p className="pricing-card__seats">{plan.employeeLabel}</p>
-                      </>
-                    ) : (
-                      <div>
-                        <div className="pricing-card__custom">Custom Pricing</div>
-                        <p className="pricing-card__custom-note">Tailored to your operations</p>
-                        <p className="pricing-card__seats">{plan.employeeLabel}</p>
-                      </div>
-                    )}
-                  </div>
-
-                  <a
-                    href="/contact"
-                    className={`pricing-card__cta ${isRecommended ? 'pricing-card__cta--primary' : ''}`}
-                  >
-                    {price !== null ? 'Start Free Trial' : 'Contact Sales'}
-                  </a>
-
-                  <div className="pricing-card__features">
-                    {plan.features.map((feature, idx) => (
-                      <div key={idx} className="pricing-card__feature">
-                        <Check className="pricing-card__check" size={20} />
-                        <span>{feature}</span>
-                      </div>
+                  <ul>
+                    {b.modules.map((m) => (
+                      <li key={m.name}>
+                        <strong>{m.name}</strong>
+                        <span>{m.text}</span>
+                      </li>
                     ))}
-                    {plan.notIncluded.map((feature, idx) => (
-                      <div key={idx} className="pricing-card__feature pricing-card__feature--muted">
-                        <X className="pricing-card__x" size={20} />
-                        <span>{feature}</span>
-                      </div>
-                    ))}
+                  </ul>
+                </motion.label>
+              ))}
+
+              <div className="mz-total">
+                <div className="mz-total__locations">
+                  <span>Locations</span>
+                  <div className="mz-stepper">
+                    <button
+                      type="button"
+                      aria-label="Fewer locations"
+                      onClick={() => setLocations((n) => Math.max(1, n - 1))}
+                    >
+                      <Minus size={16} aria-hidden />
+                    </button>
+                    <output aria-live="polite">{locations}</output>
+                    <button
+                      type="button"
+                      aria-label="More locations"
+                      onClick={() => setLocations((n) => Math.min(50, n + 1))}
+                    >
+                      <Plus size={16} aria-hidden />
+                    </button>
                   </div>
-                </motion.div>
-              );
-            })}
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="pricing-guide"
-          >
-            <h3>Not sure which plan is right for you?</h3>
-
-            <div className="pricing-guide__grid">
-              <div>
-                <h4>Small Team</h4>
-                <p>Up to 15 employees</p>
-                <span>Starter</span>
+                </div>
+                <div className="mz-total__sum">
+                  <span>Your estimate</span>
+                  <strong>
+                    {mad(shown)} <small>MAD {per}</small>
+                  </strong>
+                  <em>
+                    {mad(shown * (1 + VAT))} MAD including 20% VAT · unlimited staff
+                  </em>
+                </div>
               </div>
-              <div>
-                <h4>Growing Business</h4>
-                <p>Up to 50 employees</p>
-                <span>Pro</span>
-              </div>
-              <div>
-                <h4>Multi-Location Groups</h4>
-                <p>50+ employees or multi-location</p>
-                <span>Enterprise</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="section-padding bg-neutral-50">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-neutral-900 mb-4">Frequently asked questions</h2>
-            <p className="text-xl text-neutral-600">
-              Everything you need to know about pricing and billing
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 gap-8 items-start">
-            <div className="space-y-4">
-              <Accordion type="single" collapsible className="space-y-4">
-                {faqs.slice(0, Math.ceil(faqs.length / 2)).map((faq, index) => (
-                  <AccordionItem
-                    key={index}
-                    value={`item-${index}`}
-                    className="bg-white border border-neutral-200 rounded-xl px-6"
-                  >
-                    <AccordionTrigger className="hover:no-underline">
-                      <span className="text-left text-neutral-900 font-semibold">{faq.question}</span>
-                    </AccordionTrigger>
-                    <AccordionContent className="text-neutral-600">
-                      {faq.answer}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </div>
-            <div className="space-y-4">
-              <Accordion type="single" collapsible className="space-y-4">
-                {faqs.slice(Math.ceil(faqs.length / 2)).map((faq, index) => (
-                  <AccordionItem
-                    key={index + Math.ceil(faqs.length / 2)}
-                    value={`item-${index + Math.ceil(faqs.length / 2)}`}
-                    className="bg-white border border-neutral-200 rounded-xl px-6"
-                  >
-                    <AccordionTrigger className="hover:no-underline">
-                      <span className="text-left text-neutral-900 font-semibold">{faq.question}</span>
-                    </AccordionTrigger>
-                    <AccordionContent className="text-neutral-600">
-                      {faq.answer}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
+              <p className="mz-price-hint">
+                Need just one module, not the whole bundle? Pick single modules from 190 MAD / month
+                during setup.
+              </p>
             </div>
           </div>
+        </section>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mt-12"
-          >
-            <p className="text-neutral-600 mb-4">Still have questions?</p>
-            <a
-              href="/contact"
-              className="inline-flex items-center space-x-2 text-primary-600 hover:text-primary-700"
-            >
-              <span>Contact our sales team</span>
-              <ArrowRight size={20} />
-            </a>
-          </motion.div>
-        </div>
-      </section>
+        <section className="mz-section mz-section--sand">
+          <div className="container-custom mz-faq-wrap">
+            <div className="mz-section__head mz-section__head--left">
+              <p className="mz-eyebrow">Billing questions</p>
+              <h2>Straight answers</h2>
+              <p>
+                Running a group?{' '}
+                <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-inline-link">
+                  Book a call
+                </a>{' '}
+                and we'll plan the rollout with you.
+              </p>
+            </div>
+            <div className="mz-faq">
+              {PRICING_FAQS.map((f) => (
+                <details key={f.question} className="mz-faq__item">
+                  <summary className="mz-faq__q">
+                    <span>{f.question}</span>
+                    <Plus size={18} aria-hidden />
+                  </summary>
+                  <div className="mz-faq__a">
+                    <p>{f.answer}</p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      {/* CTA */}
-      <section className="section-padding bg-gradient-to-br from-primary-600 to-primary-800 text-white">
-        <div className="container-custom text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-white mb-6">Ready to get started?</h2>
-            <p className="text-xl text-primary-100 mb-8 max-w-2xl mx-auto">
-              Start your 14-day free trial today. No credit card required.
-            </p>
-
-            <a
-              href="/contact"
-              className="inline-flex items-center space-x-2 bg-white text-primary-600 px-8 py-4 rounded-lg hover:bg-neutral-100 transition-colors"
-            >
-              <span>Start Free Trial</span>
-              <ArrowRight size={20} />
-            </a>
-          </motion.div>
-        </div>
-      </section>
-
+        <section className="mz-cta">
+          <div className="container-custom mz-cta__inner">
+            <h2>Try everything free for 14 days.</h2>
+            <p>Set up in under 3 minutes. Keep only what earns its place.</p>
+            <div className="mz-hero__ctas mz-hero__ctas--center">
+              <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary">
+                Start free <ArrowRight size={18} aria-hidden />
+              </a>
+              <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--ghost">
+                Book a demo
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
       <Footer />
     </div>
   );
