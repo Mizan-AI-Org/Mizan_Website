@@ -15,9 +15,9 @@ export type PageSeo = {
 };
 
 export const defaultSeo: PageSeo = {
-  title: 'Mizan AI | Run Your Entire Business on WhatsApp',
+  title: 'Mizan AI | Run Your Entire Business on WhatsApp · Morocco',
   description:
-    'Mizan AI (heymizan.ai) runs restaurant and hospitality operations on WhatsApp. Miya, your AI operations manager, assigns tasks, follows up with staff, collects photo proof and escalates what needs you. Set up in under 3 minutes.',
+    'Mizan AI is the AI operations manager for restaurants, cafés and hotels in Morocco. Run tasks, shifts, clock-in, stock and HR on WhatsApp. Live in 3 minutes.',
   path: '/',
   keywords: [
     'Mizan AI',
@@ -30,6 +30,10 @@ export const defaultSeo: PageSeo = {
     'staff scheduling WhatsApp',
     'geolocation clock-in',
     'restaurant software Morocco',
+    'logiciel restaurant Maroc',
+    'gestion du personnel WhatsApp',
+    'AI operations manager Morocco',
+    'hotel operations software Morocco',
   ],
 };
 
