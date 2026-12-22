@@ -1,592 +1,547 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import {
-  Star,
   ArrowRight,
-  UtensilsCrossed,
-  Store,
-  Stethoscope,
-  Building2,
-  Truck,
-  Layers,
-  Bot,
-  MessageCircle,
-  BarChart3,
+  Check,
+  ClipboardCheck,
   CalendarClock,
+  Siren,
+  Send,
+  BellRing,
+  Camera,
+  TrendingUp,
+  MapPin,
+  Languages,
+  Building2,
+  ShieldCheck,
+  FileSignature,
+  MessageCircle,
+  Plus,
+  Minus,
+  Star,
 } from 'lucide-react';
 import { Navigation } from '../components/Navigation';
 import { Footer } from '../components/Footer';
-import { AnimatedCounter } from '../components/AnimatedCounter';
-import { ImageWithFallback } from '../components/figma/ImageWithFallback';
-import { CALENDLY_DEMO_URL } from '../lib/links';
-function WaveDivider() {
+import { MiyaPhone } from '../components/MiyaPhone';
+import { APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
+import { faqJsonLd } from '../lib/seo';
+import { HOME_FAQS } from '../lib/content';
+
+const fadeUp = {
+  initial: { opacity: 0, y: 18 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-60px' },
+  transition: { duration: 0.5 },
+};
+
+const customers = [
+  { name: 'Barometre', city: 'Marrakech' },
+  { name: 'Coastal Kitchen', city: 'Casablanca' },
+  { name: 'Ima Restaurant', city: 'Benguerir' },
+];
+
+const pains = [
+  {
+    icon: CalendarClock,
+    before: 'Shifts and swaps lost in group chats',
+    after:
+      'Each person gets their shifts, swaps and reminders on WhatsApp, and the schedule updates itself.',
+  },
+  {
+    icon: ClipboardCheck,
+    before: 'Checklists ticked, nothing checked',
+    after:
+      'Opening, closing and hygiene checklists come back with a live photo and the location they were taken at.',
+  },
+  {
+    icon: Siren,
+    before: 'Problems you hear about too late',
+    after:
+      'Late tasks and incidents go to the right manager straight away. Critical ones reach you immediately.',
+  },
+];
+
+const loop = [
+  { icon: Send, title: 'Assign', text: 'Tell Miya in a sentence, or set it once and it repeats. It goes to a person, a role or whoever is on shift.' },
+  { icon: BellRing, title: 'Follow up', text: 'Miya reminds people on WhatsApp during their shift, more often when it is urgent, never at 3 am.' },
+  { icon: Camera, title: 'Prove', text: 'Done means done: a live photo, a location or a signature, depending on the task.' },
+  { icon: Siren, title: 'Escalate', text: '"I can\'t" and missed deadlines reach the person\'s manager with the reason attached.' },
+  { icon: TrendingUp, title: 'Report', text: 'One debrief a day per site: what got done, who was on time, what is still open.' },
+];
+
+const modules = [
+  {
+    group: 'Included in every plan',
+    items: ['Operations & Miya', 'Team & invitations', 'Approvals on WhatsApp', 'Web dashboard'],
+  },
+  {
+    group: 'Workforce',
+    items: ['Geolocation clock-in with selfie', 'Attendance & timesheets', 'Scheduling & shift swaps', 'HR & staff files'],
+  },
+  {
+    group: 'Execution',
+    items: ['Processes & checklists', 'Accountability & scorecards', 'Staff incident reporting'],
+  },
+  {
+    group: 'Business',
+    items: ['Sales & POS', 'Reservations & orders', 'Procurement & stock', 'Finance & P&L'],
+  },
+];
+
+const setup = [
+  {
+    n: '1',
+    title: 'Create your account',
+    text: 'Business name, your WhatsApp number, done. Pick your sector and Miya loads the right starter automations.',
+    image: '/images/product/setup-industry.webp',
+    alt: 'Mizan AI setup: choosing the type of business, with starter automations for restaurants',
+  },
+  {
+    n: '2',
+    title: 'Choose what you run',
+    text: 'Keep the recommended modules or tailor them. You only pay for what you switch on.',
+    image: '/images/product/setup-modules.webp',
+    alt: 'Mizan AI setup: choosing modules such as geolocation clock-in, scheduling and checklists',
+  },
+  {
+    n: '3',
+    title: 'Invite your team',
+    text: 'Upload a list or add people one by one. Everyone gets a WhatsApp message. Nothing to install.',
+    image: '/images/product/setup-team.webp',
+    alt: 'Mizan AI setup: uploading staff who are invited by WhatsApp',
+  },
+];
+
+const strengths = [
+  { icon: MessageCircle, title: 'WhatsApp first', text: 'Staff work from the app they already use all day. Managers can do everything from WhatsApp that they can on the web.' },
+  { icon: Languages, title: 'English, French, Arabic', text: 'Miya replies in each person\'s language, and the dashboard works right to left in Arabic.' },
+  { icon: MapPin, title: 'Clock-in you can trust', text: 'Staff clock in with their live location and a selfie, so nobody clocks in from home.' },
+  { icon: Building2, title: 'One site or twenty', text: 'Branches with their own teams, stock and P&L, and one view across all of them.' },
+  { icon: FileSignature, title: 'Approvals and signatures', text: 'Purchases, leave and contracts approved by button or signed on WhatsApp, with a sealed PDF.' },
+  { icon: ShieldCheck, title: 'Your data stays yours', text: 'Encrypted in transit, sensitive fields encrypted at rest, and each business kept separate.' },
+];
+
+const testimonials = [
+  {
+    quote:
+      'Mizan completely transformed how we manage operations and staff scheduling. What used to take hours now takes minutes.',
+    author: 'Hamza Hadni',
+    role: 'Owner, Barometre, Marrakech',
+    image: '/images/hamza.png',
+  },
+  {
+    quote:
+      'Our staff turnover dropped by 40% since implementing Mizan. The team loves the WhatsApp integration.',
+    author: 'Mohammed Al-Habib',
+    role: 'General Manager, Coastal Kitchen',
+    image: '/images/mohammed.png',
+  },
+  {
+    quote:
+      "The performance insights helped us identify and fix issues we didn't even know existed. ROI in the first month.",
+    author: 'Imran Haidar',
+    role: 'General Manager, Ima Restaurant, Benguerir',
+    image: '/images/imran.png',
+  },
+];
+
+function SetupViewer() {
+  const [active, setActive] = useState(0);
+  const step = setup[active];
   return (
-    <div className="hero-wave-divider" aria-hidden>
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 1440 64"
-        preserveAspectRatio="none"
-      >
-        <path d="M0,32 C360,64 1080,0 1440,32 L1440,64 L0,64 Z" fill="#ffffff" />
-      </svg>
+    <div className="mz-setup">
+      <ol className="mz-setup__steps">
+        {setup.map((s, i) => (
+          <li key={s.n}>
+            <button
+              type="button"
+              className={`mz-setup__step ${i === active ? 'is-active' : ''}`}
+              aria-pressed={i === active}
+              onClick={() => setActive(i)}
+            >
+              <span className="mz-setup__n">{s.n}</span>
+              <span>
+                <strong>{s.title}</strong>
+                <span>{s.text}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <figure className="mz-setup__shot">
+        <div className="mz-setup__bar" aria-hidden>
+          <span />
+          <span />
+          <span />
+          <em>app.heymizan.ai</em>
+        </div>
+        <img key={step.image} src={step.image} alt={step.alt} width={1400} height={890} />
+      </figure>
+      {/* Preload the other steps so switching is instant. */}
+      <div hidden>
+        {setup.map((s) => (
+          <img key={s.image} src={s.image} alt="" loading="lazy" />
+        ))}
+      </div>
     </div>
   );
 }
 
-const scenarios = [
-  {
-    id: 'restaurants',
-    label: 'Restaurants',
-    icon: UtensilsCrossed,
-    summary: 'Floor coverage, shift reminders, and no-show reduction from one hub.',
-    body: 'Keep FOH and BOH aligned with smart schedules, WhatsApp alerts, and live performance tracking.',
-    points: ['AI-assisted shift planning', 'No-show reduction via WhatsApp', 'Live floor and labor visibility'],
-    hasVideo: true,
-  },
-  {
-    id: 'retail',
-    label: 'Retail',
-    icon: Store,
-    summary: 'Store schedules, opener/closer handoffs, and team updates in one place.',
-    body: 'Coordinate every store team from open to close without spreadsheet chaos or missed handoffs.',
-    points: ['Multi-store shift coverage', 'Opener and closer checklists', 'Instant team updates on WhatsApp'],
-    hasVideo: false,
-  },
-  {
-    id: 'clinics',
-    label: 'Clinics',
-    icon: Stethoscope,
-    summary: 'Staff availability and day-of operations kept in sync across roles.',
-    body: 'Give clinic managers one system for coverage, attendance, and day-of coordination across roles.',
-    points: ['Role-based availability', 'Day-of coverage alerts', 'WhatsApp staff coordination'],
-    hasVideo: false,
-  },
-  {
-    id: 'hospitality',
-    label: 'Hospitality',
-    icon: Building2,
-    summary: 'Front desk to house teams executing from the same system.',
-    body: 'Unify front desk, housekeeping, and ops teams so every shift runs from one execution layer.',
-    points: ['Cross-team shift sync', 'Task and handover tracking', 'Performance by location'],
-    hasVideo: false,
-  },
-  {
-    id: 'field',
-    label: 'Field Teams',
-    icon: Truck,
-    summary: 'Dispatch, attendance, and WhatsApp coordination while teams are on the move.',
-    body: 'Keep field crews connected with schedules, check-ins, and updates that travel with them.',
-    points: ['Mobile-friendly scheduling', 'Attendance on the go', 'Dispatch updates via WhatsApp'],
-    hasVideo: false,
-  },
-];
-
-const whatWeProvide = [
-  {
-    icon: Layers,
-    label: 'Hub',
-    title: 'A centralized execution hub',
-    description:
-      'Bring scheduling, communication, tasks, and performance into one system so your team stops jumping between spreadsheets, chats, and disconnected tools.',
-  },
-  {
-    icon: Bot,
-    label: 'Automate',
-    title: 'Intelligent automation',
-    description:
-      'Automate the busywork: build smarter schedules, cut no-shows with reminders, and keep day-to-day operations moving without constant manual follow-up.',
-  },
-  {
-    icon: MessageCircle,
-    label: 'WhatsApp',
-    title: 'WhatsApp-native team ops',
-    description:
-      'Reach staff where they already work. Send schedules, updates, and checklists over WhatsApp and keep everything logged back in the hub.',
-  },
-  {
-    icon: BarChart3,
-    label: 'Insights',
-    title: 'Performance visibility',
-    description:
-      'See how teams, shifts, and locations are performing in real time so managers can act fast and owners stay in control.',
-  },
-];
+function Faq() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <div className="mz-faq">
+      {HOME_FAQS.map((item, i) => {
+        const isOpen = open === i;
+        return (
+          <div key={item.question} className={`mz-faq__item ${isOpen ? 'is-open' : ''}`}>
+            <button
+              type="button"
+              className="mz-faq__q"
+              aria-expanded={isOpen}
+              onClick={() => setOpen(isOpen ? null : i)}
+            >
+              <span>{item.question}</span>
+              {isOpen ? <Minus size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
+            </button>
+            <div className="mz-faq__a" hidden={!isOpen}>
+              <p>{item.answer}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Index() {
-  const [activeScenario, setActiveScenario] = useState(scenarios[0]);
-
-  const capabilities = [
-    {
-      image: '/images/features/scheduling.png',
-      icon: CalendarClock,
-      title: 'Smart Scheduling',
-      description:
-        'AI-assisted schedules based on availability, skills, and labor needs so managers spend minutes, not hours, building the week.',
-    },
-    {
-      image: '/images/features/whatsapp.png',
-      icon: MessageCircle,
-      title: 'WhatsApp Integration',
-      description:
-        'Push schedules, reminders, and updates to your team on WhatsApp. Reduce no-shows and keep everyone aligned without another app.',
-    },
-    {
-      image: '/images/features/analytics.png',
-      icon: BarChart3,
-      title: 'Performance Analytics',
-      description:
-        'Track team performance and operational KPIs from one dashboard so decisions are based on data, not guesswork.',
-    },
-  ];
-
-  const stats = [
-    { value: 10, suffix: '+', label: 'Businesses running on Mizan' },
-    { value: 70, suffix: '%', label: 'Less time spent scheduling' },
-    { value: 35, suffix: '%', label: 'Lower staff turnover' },
-    { value: 99, suffix: '%', label: 'WhatsApp delivery rate' },
-  ];
-
-  const testimonials = [
-    {
-      quote:
-        'Mizan completely transformed how we manage operations and staff scheduling. What used to take hours now takes minutes.',
-      author: 'Hamza Hadni',
-      role: 'Owner, Barometře, Marrakesh',
-      image: '/images/hamza.png',
-    },
-    {
-      quote:
-        'Our staff turnover dropped by 40% since implementing Mizan. The team loves the WhatsApp integration.',
-      author: 'Mohammed Al-Habib',
-      role: 'General Manager, Coastal Kitchen',
-      image: '/images/mohammed.png',
-    },
-    {
-      quote:
-        "The performance insights helped us identify and fix issues we didn't even know existed. ROI in the first month.",
-      author: 'Imran Haidar',
-      role: 'General Manager, Ima Restaurant, Benguerir',
-      image: '/images/imran.png',
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-white">
+    <div className="mz-home">
       <Navigation />
+      <script
+        type="application/ld+json"
+        // FAQ answers on the page, as structured data for search engines.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(HOME_FAQS)) }}
+      />
       <main id="main-content">
-
-      {/* Hero: full-bleed green, text left + floating phone right */}
-      <section className="hero-pattern relative" aria-label="Hero">
-        <div className="container-custom relative z-10 pt-32 pb-44 md:pt-40 md:pb-52 lg:pt-44 lg:pb-56">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-10 lg:gap-16 items-center">
-            {/* Left: copy */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-left"
-            >
-              <h1 className="mb-6 uppercase font-extrabold leading-[1.02] text-white text-[clamp(2.5rem,5.5vw,4.75rem)]">
-                Automate Operations.
-                <br />
-                Unify Your Tools.
-              </h1>
-
-              <p className="text-lg sm:text-xl lg:text-2xl text-white/95 mb-10 max-w-lg leading-relaxed">
-                The intelligent OS that unifies your tools into one hub, and runs scheduling, no-shows,
-                and team performance through WhatsApp.
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                <a href="/contact" className="hero-cta hero-cta-primary">
-                  <span>Get Started</span>
-                  <ArrowRight size={20} strokeWidth={2.5} className="hero-cta-icon" />
-                </a>
-                <a href="#what-we-provide" className="hero-cta hero-cta-secondary">
-                  See what you get
-                </a>
-              </div>
-            </motion.div>
-
-            {/* Right: transparent WhatsApp phone */}
-            <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.15 }}
-              className="relative z-10 flex justify-center md:justify-end self-center"
-            >
-              <motion.div
-                className="relative pt-2 pb-4"
-                animate={{ y: [0, -14, 0] }}
-                transition={{
-                  duration: 4.5,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }}
-              >
-                <motion.div
-                  className="absolute left-1/2 bottom-1 -translate-x-1/2 w-[70%] h-10 rounded-full bg-black/20 blur-2xl pointer-events-none"
-                  aria-hidden
-                  animate={{ opacity: [0.35, 0.18, 0.35], scaleX: [1, 0.88, 1] }}
-                  transition={{
-                    duration: 4.5,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                />
-                <img
-                  src="/images/features/whatsapp-hero.png"
-                  alt="Staff WhatsApp-first experience: schedule updates and shift coordination in chat"
-                  className="relative block w-[300px] sm:w-[340px] md:w-[370px] lg:w-[420px] xl:w-[470px] h-auto drop-shadow-[0_32px_56px_rgba(0,0,0,0.38)] select-none"
-                  width={367}
-                  height={572}
-                  decoding="async"
-                />
-              </motion.div>
-            </motion.div>
-          </div>
-        </div>
-
-        <WaveDivider />
-      </section>
-
-      {/* What we provide */}
-      <section id="what-we-provide" className="provide-section">
-        <div className="container-custom">
-          <div className="provide-section__layout">
+        {/* Hero */}
+        <section className="mz-hero" aria-label="Mizan AI">
+          <div className="mz-hero__glow" aria-hidden />
+          <div className="container-custom mz-hero__grid">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="provide-section__intro"
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55 }}
+              className="mz-hero__copy"
             >
-              <p className="provide-section__eyebrow">The operating layer</p>
-              <h2>What Mizan provides</h2>
-              <p className="provide-section__lede">
-                Not another point tool. An operating layer for how your business actually runs, day
-                in and day out.
+              <p className="mz-eyebrow mz-eyebrow--dark">
+                <span className="mz-dot" aria-hidden /> Meet Miya, your AI operations manager
               </p>
-
-              <div className="provide-section__visual">
-                <ImageWithFallback
-                  src="/images/features/ops_hub_v2.png"
-                  alt="Mizan execution hub"
-                  className="provide-section__image"
-                />
-                <div className="provide-section__glow" aria-hidden />
+              <h1 className="mz-hero__title">
+                Every shift, done right.
+                <span> Run it all on WhatsApp.</span>
+              </h1>
+              <p className="mz-hero__lede">
+                Mizan AI is the operations system for restaurants, cafés and hotels. Miya assigns
+                the work, follows up with your team on WhatsApp, collects photo proof and only
+                brings you what needs you.
+              </p>
+              <div className="mz-hero__ctas">
+                <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary">
+                  Start free for 14 days <ArrowRight size={18} aria-hidden />
+                </a>
+                <a
+                  href={CALENDLY_DEMO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mz-btn mz-btn--ghost"
+                >
+                  Book a demo
+                </a>
               </div>
+              <ul className="mz-hero__facts">
+                <li>
+                  <Check size={16} aria-hidden /> Set up in under 3 minutes
+                </li>
+                <li>
+                  <Check size={16} aria-hidden /> No app for staff to install
+                </li>
+                <li>
+                  <Check size={16} aria-hidden /> English · Français · العربية
+                </li>
+              </ul>
             </motion.div>
 
-            <div className="provide-section__list">
-              {whatWeProvide.map((item, index) => {
-                const Icon = item.icon;
+            <motion.div
+              initial={{ opacity: 0, y: 26 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.1 }}
+              className="mz-hero__visual"
+            >
+              <MiyaPhone />
+              <div className="mz-debrief" aria-label="Example end-of-day debrief for the manager">
+                <p className="mz-debrief__title">Today at Café Atlas</p>
+                <div className="mz-debrief__row">
+                  <strong>94%</strong>
+                  <span>of tasks up to date</span>
+                </div>
+                <div className="mz-debrief__row">
+                  <strong>11/12</strong>
+                  <span>on time for their shift</span>
+                </div>
+                <div className="mz-debrief__row">
+                  <strong>1</strong>
+                  <span>incident, solved</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Customers */}
+        <section className="mz-customers" aria-label="Customers">
+          <div className="container-custom mz-customers__inner">
+            <p>Running service every day at</p>
+            <ul>
+              {customers.map((c) => (
+                <li key={c.name}>
+                  <strong>{c.name}</strong>
+                  <span>{c.city}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Before / after */}
+        <section className="mz-section">
+          <div className="container-custom">
+            <motion.div {...fadeUp} className="mz-section__head">
+              <p className="mz-eyebrow">Why teams switch</p>
+              <h2>Your team already runs on WhatsApp. Now the work does too.</h2>
+              <p>
+                Group chats, paper checklists and spreadsheets can't tell you what actually got
+                done. Mizan AI turns the same chats into tasks, proof and follow-up.
+              </p>
+            </motion.div>
+            <div className="mz-pains">
+              {pains.map((p, i) => {
+                const Icon = p.icon;
+                return (
+                  <motion.article
+                    key={p.before}
+                    {...fadeUp}
+                    transition={{ duration: 0.5, delay: i * 0.08 }}
+                    className="mz-pain"
+                  >
+                    <span className="mz-pain__icon">
+                      <Icon size={22} aria-hidden />
+                    </span>
+                    <p className="mz-pain__before">{p.before}</p>
+                    <p className="mz-pain__after">{p.after}</p>
+                  </motion.article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* The loop */}
+        <section className="mz-section mz-section--ink">
+          <div className="container-custom">
+            <motion.div {...fadeUp} className="mz-section__head mz-section__head--light">
+              <p className="mz-eyebrow mz-eyebrow--dark">How Miya follows through</p>
+              <h2>Not reminders. Accountability.</h2>
+              <p>
+                Most tools stop once a task is assigned. Miya keeps going until the work is done,
+                proven, or in front of the right manager.
+              </p>
+            </motion.div>
+            <ol className="mz-loop">
+              {loop.map((step, i) => {
+                const Icon = step.icon;
+                return (
+                  <motion.li
+                    key={step.title}
+                    {...fadeUp}
+                    transition={{ duration: 0.45, delay: i * 0.07 }}
+                    className="mz-loop__step"
+                  >
+                    <span className="mz-loop__icon">
+                      <Icon size={20} aria-hidden />
+                    </span>
+                    <span className="mz-loop__n">0{i + 1}</span>
+                    <h3>{step.title}</h3>
+                    <p>{step.text}</p>
+                  </motion.li>
+                );
+              })}
+            </ol>
+          </div>
+        </section>
+
+        {/* Setup in 3 minutes */}
+        <section className="mz-section mz-section--sand" id="setup">
+          <div className="container-custom">
+            <motion.div {...fadeUp} className="mz-section__head">
+              <p className="mz-eyebrow">Fully onboarded in under 3 minutes</p>
+              <h2>Sign up before your coffee cools.</h2>
+              <p>No consultants, no training day. These are the real setup screens.</p>
+            </motion.div>
+            <SetupViewer />
+            <div className="mz-center">
+              <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary">
+                Start your free trial <ArrowRight size={18} aria-hidden />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* Modules */}
+        <section className="mz-section">
+          <div className="container-custom">
+            <motion.div {...fadeUp} className="mz-section__head">
+              <p className="mz-eyebrow">One system</p>
+              <h2>Everything a hospitality team runs, in one place.</h2>
+              <p>Start with the platform and add modules as you grow. Switch them on or off any time.</p>
+            </motion.div>
+            <div className="mz-modules">
+              {modules.map((m, i) => (
+                <motion.div
+                  key={m.group}
+                  {...fadeUp}
+                  transition={{ duration: 0.45, delay: i * 0.06 }}
+                  className={`mz-module ${i === 0 ? 'mz-module--core' : ''}`}
+                >
+                  <h3>{m.group}</h3>
+                  <ul>
+                    {m.items.map((item) => (
+                      <li key={item}>
+                        <Check size={15} aria-hidden /> {item}
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              ))}
+            </div>
+            <div className="mz-center mz-center--row">
+              <a href="/features" className="mz-link">
+                See every feature <ArrowRight size={16} aria-hidden />
+              </a>
+              <a href="/pricing" className="mz-link">
+                See pricing <ArrowRight size={16} aria-hidden />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* Strengths */}
+        <section className="mz-section mz-section--mint">
+          <div className="container-custom">
+            <motion.div {...fadeUp} className="mz-section__head">
+              <p className="mz-eyebrow">Built for how hospitality works</p>
+              <h2>Made for the floor, not the back office.</h2>
+            </motion.div>
+            <div className="mz-strengths">
+              {strengths.map((s, i) => {
+                const Icon = s.icon;
                 return (
                   <motion.div
-                    key={item.title}
-                    initial={{ opacity: 0, x: 18 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.45, delay: index * 0.08 }}
-                    className="provide-item"
+                    key={s.title}
+                    {...fadeUp}
+                    transition={{ duration: 0.45, delay: (i % 3) * 0.07 }}
+                    className="mz-strength"
                   >
-                    <div className="provide-item__rail" aria-hidden>
-                      <span className="provide-item__dot" />
-                      {index < whatWeProvide.length - 1 && (
-                        <span className="provide-item__line" />
-                      )}
-                    </div>
-                    <div className="provide-item__body">
-                      <div className="provide-item__meta">
-                        <span className="provide-item__icon">
-                          <Icon size={20} aria-hidden />
-                        </span>
-                        <span className="provide-item__label">{item.label}</span>
-                        <span className="provide-item__num">0{index + 1}</span>
-                      </div>
-                      <h3>{item.title}</h3>
-                      <p>{item.description}</p>
-                    </div>
+                    <Icon size={22} aria-hidden />
+                    <h3>{s.title}</h3>
+                    <p>{s.text}</p>
                   </motion.div>
                 );
               })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Stats */}
-      <section className="section-padding-sm bg-primary-600 text-white">
-        <div className="container-custom">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="text-3xl md:text-4xl font-bold mb-1">
-                  <AnimatedCounter end={stat.value} suffix={stat.suffix} />
-                </div>
-                <div className="text-primary-100 text-sm md:text-base">{stat.label}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Capabilities */}
-      <section className="section-padding bg-neutral-50">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-neutral-900 mb-4">Core capabilities</h2>
-            <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
-              The practical tools inside the OS, built for any team that needs reliable schedules,
-              clear communication, and measurable performance.
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-12">
-            {capabilities.map((feature, index) => {
-              const Icon = feature.icon;
-              return (
-                <motion.div
-                  key={feature.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className="feature-card bg-white border border-neutral-100 rounded-[2rem] p-0 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 group"
+        {/* Testimonials */}
+        <section className="mz-section">
+          <div className="container-custom">
+            <motion.div {...fadeUp} className="mz-section__head">
+              <p className="mz-eyebrow">Customers</p>
+              <h2>Operators who stopped chasing their team.</h2>
+            </motion.div>
+            <div className="mz-quotes">
+              {testimonials.map((t, i) => (
+                <motion.figure
+                  key={t.author}
+                  {...fadeUp}
+                  transition={{ duration: 0.45, delay: i * 0.08 }}
+                  className="mz-quote"
                 >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-neutral-50 relative">
-                    <ImageWithFallback
-                      src={feature.image}
-                      alt={feature.title}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-white/20 to-transparent" />
+                  <div className="mz-quote__stars" aria-label="5 out of 5">
+                    {[0, 1, 2, 3, 4].map((n) => (
+                      <Star key={n} size={15} aria-hidden />
+                    ))}
                   </div>
-                  <div className="p-8">
-                    <div className="inline-flex items-center gap-2 text-primary-700 mb-3">
-                      <Icon size={20} />
-                      <span className="text-sm font-semibold uppercase tracking-wide">Capability</span>
+                  <blockquote>“{t.quote}”</blockquote>
+                  <figcaption>
+                    <img src={t.image} alt="" width={44} height={44} loading="lazy" />
+                    <div>
+                      <strong>{t.author}</strong>
+                      <span>{t.role}</span>
                     </div>
-                    <h3 className="text-neutral-900 mb-4 text-2xl font-bold tracking-tight">
-                      {feature.title}
-                    </h3>
-                    <p className="text-neutral-600 leading-relaxed">{feature.description}</p>
-                  </div>
-                </motion.div>
-              );
-            })}
+                  </figcaption>
+                </motion.figure>
+              ))}
+            </div>
+            <div className="mz-center">
+              <a href="/case-studies" className="mz-link">
+                Read their stories <ArrowRight size={16} aria-hidden />
+              </a>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Industries */}
-      <section className="section-padding bg-white">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12 max-w-3xl mx-auto"
-          >
-            <h2 className="text-neutral-900 mb-4">One OS. Many industries.</h2>
-            <p className="text-xl text-neutral-600">
-              Mizan is not built for a single vertical. Explore how the same operating system powers
-              different teams. Restaurants are just one example.
+        {/* FAQ */}
+        <section className="mz-section mz-section--sand" id="faq">
+          <div className="container-custom mz-faq-wrap">
+            <motion.div {...fadeUp} className="mz-section__head mz-section__head--left">
+              <p className="mz-eyebrow">Questions</p>
+              <h2>Good to know</h2>
+              <p>
+                Something else? Write to{' '}
+                <a href="mailto:sales@heymizan.ai" className="mz-inline-link">
+                  sales@heymizan.ai
+                </a>
+                .
+              </p>
+            </motion.div>
+            <Faq />
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="mz-cta">
+          <div className="container-custom mz-cta__inner">
+            <h2>Give Miya tomorrow's shift.</h2>
+            <p>
+              14 days free, unlimited staff, set up in under 3 minutes. If it doesn't save you time
+              in the first week, you'll know.
             </p>
-          </motion.div>
-
-          <div className="industry-tabs mb-10" role="tablist" aria-label="Industries">
-            {scenarios.map((scenario) => {
-              const Icon = scenario.icon;
-              const isActive = activeScenario.id === scenario.id;
-              return (
-                <button
-                  key={scenario.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveScenario(scenario)}
-                  className={`industry-tab ${isActive ? 'industry-tab--active' : ''}`}
-                >
-                  <Icon size={18} className="industry-tab__icon" />
-                  <span>{scenario.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="max-w-4xl mx-auto">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeScenario.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.3 }}
-                className="rounded-3xl overflow-hidden border border-neutral-200 shadow-[0_24px_60px_rgba(15,23,42,0.08)] bg-white"
-              >
-                {activeScenario.hasVideo ? (
-                  <div className="grid md:grid-cols-2">
-                    <div className="relative bg-neutral-900 min-h-[280px] md:min-h-[360px]">
-                      <video
-                        src="/mizan_ad.mp4"
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="absolute inset-0 w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="flex flex-col justify-center p-8 md:p-10 bg-gradient-to-br from-primary-600 to-primary-800 text-white">
-                      <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/15 mb-5">
-                        <UtensilsCrossed size={24} className="text-white" />
-                      </div>
-                      <h3 className="text-white text-2xl md:text-3xl font-bold mb-3">
-                        {activeScenario.label}
-                      </h3>
-                      <p className="text-white text-base md:text-lg leading-relaxed mb-6 opacity-90">
-                        {activeScenario.body}
-                      </p>
-                      <ul className="space-y-3 mb-6">
-                        {activeScenario.points.map((point) => (
-                          <li key={point} className="flex items-start gap-3 text-white/95">
-                            <span className="mt-2 h-1.5 w-1.5 rounded-full bg-white flex-shrink-0" />
-                            <span>{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="text-white/80 text-sm md:text-base">{activeScenario.summary}</p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="bg-gradient-to-br from-primary-600 to-primary-800 text-white p-8 md:p-12 min-h-[320px] md:min-h-[360px] flex flex-col md:flex-row md:items-center gap-8 md:gap-12">
-                    <div className="md:w-[42%]">
-                      {(() => {
-                        const Icon = activeScenario.icon;
-                        return (
-                          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 mb-5">
-                            <Icon size={28} className="text-white" />
-                          </div>
-                        );
-                      })()}
-                      <h3 className="text-white text-3xl md:text-4xl font-bold mb-4">
-                        {activeScenario.label}
-                      </h3>
-                      <p className="text-white text-lg leading-relaxed opacity-90">
-                        {activeScenario.body}
-                      </p>
-                    </div>
-                    <div className="md:w-[58%] md:border-l md:border-white/20 md:pl-12">
-                      <p className="text-white/80 text-sm font-semibold uppercase tracking-[0.18em] mb-4">
-                        What Mizan runs
-                      </p>
-                      <ul className="space-y-4 mb-6">
-                        {activeScenario.points.map((point) => (
-                          <li key={point} className="flex items-start gap-3">
-                            <span className="mt-2 h-1.5 w-1.5 rounded-full bg-white flex-shrink-0" />
-                            <span className="text-white text-lg leading-snug">{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="text-white/85 text-base md:text-lg leading-relaxed">
-                        {activeScenario.summary}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="section-padding bg-neutral-50">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-neutral-900 mb-4">Trusted by operators who needed one system</h2>
-            <p className="text-xl text-neutral-600">
-              Teams already cutting admin time and running cleaner operations with Mizan AI
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <motion.div
-                key={testimonial.author}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-white border border-neutral-200 rounded-2xl p-8"
-              >
-                <div className="flex mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={16} className="text-secondary-500 fill-secondary-500" />
-                  ))}
-                </div>
-                <p className="text-neutral-700 mb-6">{testimonial.quote}</p>
-                <div className="flex items-center space-x-3">
-                  <ImageWithFallback
-                    src={testimonial.image}
-                    alt={testimonial.author}
-                    className="w-12 h-12 rounded-full object-cover"
-                  />
-                  <div>
-                    <div className="text-neutral-900">{testimonial.author}</div>
-                    <div className="text-sm text-neutral-500">{testimonial.role}</div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="section-padding bg-gradient-to-br from-primary-600 to-primary-800 text-white">
-        <div className="container-custom text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-white mb-6">Ready to run your business from one hub?</h2>
-            <p className="text-xl text-primary-100 mb-8 max-w-2xl mx-auto">
-              See how Mizan automates operations, unifies your tools, and puts execution in one place.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="mz-hero__ctas mz-hero__ctas--center">
+              <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary">
+                Start free <ArrowRight size={18} aria-hidden />
+              </a>
               <a
                 href={CALENDLY_DEMO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-white text-primary-600 px-8 py-4 rounded-full hover:bg-neutral-100 transition-colors inline-flex items-center justify-center space-x-2 font-semibold"
+                className="mz-btn mz-btn--ghost"
               >
-                <span>Book a Demo</span>
-                <ArrowRight size={20} />
+                Book a demo
               </a>
             </div>
-          </motion.div>
-        </div>
-      </section>
-
+          </div>
+        </section>
       </main>
       <Footer />
     </div>

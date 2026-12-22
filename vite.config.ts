@@ -1,10 +1,75 @@
 
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
+import fs from 'fs';
+import { SITE_URL, pageSeo, absoluteUrl, type PageSeo } from './src/lib/seo';
+
+const CASE_STUDIES = ['barometre', 'coastal-kitchen', 'ima-restaurant'];
+
+function escapeAttr(value: string) {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+/**
+ * After the build, write one HTML file per public route (dist/pricing.html, ...) with that
+ * page's title, description, canonical and social tags. Vercel serves them via cleanUrls,
+ * so crawlers and link previews see the right head before any JavaScript runs.
+ */
+function routeHeads(): Plugin {
+  return {
+    name: 'mizan-route-heads',
+    apply: 'build',
+    closeBundle() {
+      const dist = path.resolve(__dirname, 'dist');
+      const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+      const pages: PageSeo[] = Object.entries(pageSeo)
+        .filter(([key]) => key !== 'home')
+        .map(([, seo]) => seo);
+      for (const slug of CASE_STUDIES) {
+        const pretty = slug
+          .split('-')
+          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+          .join(' ');
+        pages.push({
+          title: `${pretty} Case Study | Mizan AI`,
+          description: `How ${pretty} runs shifts, checklists and team follow-up on WhatsApp with Mizan AI.`,
+          path: `/case-studies/${slug}`,
+          type: 'article',
+        });
+      }
+      for (const seo of pages) {
+        const url = absoluteUrl(seo.path);
+        const title = escapeAttr(seo.title);
+        const description = escapeAttr(seo.description);
+        let html = template
+          .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+          .replace(/(<meta name="description" content=")[^"]*(")/, `$1${description}$2`)
+          .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
+          .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
+          .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${title}$2`)
+          .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${description}$2`)
+          .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${title}$2`)
+          .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${description}$2`);
+        if (seo.type === 'article') {
+          html = html.replace(/(<meta property="og:type" content=")[^"]*(")/, '$1article$2');
+        }
+        if (seo.noindex) {
+          html = html.replace(/(<meta name="robots" content=")[^"]*(")/, '$1noindex, follow$2');
+        }
+        const file = path.join(dist, `${seo.path.replace(/^\//, '')}.html`);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, html);
+      }
+      if (!template.includes(SITE_URL)) {
+        throw new Error('index.html does not use the canonical host ' + SITE_URL);
+      }
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), routeHeads()],
   resolve: {
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
     alias: {

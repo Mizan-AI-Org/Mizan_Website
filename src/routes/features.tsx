@@ -49,8 +49,8 @@ export default function Features() {
           description: 'Real-time view of food cost, labor cost, prime cost.',
         },
         {
-          name: 'Centralized Document Hub',
-          description: 'Store manuals, training videos, and compliance docs.',
+          name: 'Invoices & Categories',
+          description: 'Supplier invoices sorted by category, feeding a real P&L.',
         },
         {
           name: 'Geolocation Clock-In/Out',
@@ -96,8 +96,8 @@ export default function Features() {
           description: 'Ensure consistent opening, closing, and safety procedures.',
         },
         {
-          name: 'Connect to your Booking system',
-          description: 'Sync bookings and reservations directly to your system.',
+          name: 'Reservations & Customer Orders',
+          description: 'Bookings and customer orders in one list, with reminders for the team.',
         },
       ],
     },
@@ -117,8 +117,8 @@ export default function Features() {
           description: 'Badges and leaderboards for top performers.',
         },
         {
-          name: 'Micro-Training',
-          description: 'Receive daily 2-minute skill tips directly in WhatsApp.',
+          name: 'Daily Scorecards',
+          description: 'Each person sees their done-on-time rate, and managers see the whole team.',
         },
       ],
     },
@@ -151,16 +151,16 @@ export default function Features() {
       Icon: MessageCircle,
       features: [
         {
-          name: 'Personalized Shift Alerts',
-          description: 'Get reminders with traffic and prep notes.',
+          name: 'Shift Reminders',
+          description: 'A reminder before each shift with the day\'s tasks and checklist.',
         },
         {
-          name: 'In-App Team Chat',
-          description: 'Role-based channels without sharing personal numbers.',
+          name: 'Announcements',
+          description: 'One message to everyone, a role or a branch, delivered on WhatsApp.',
         },
         {
-          name: 'Smart Shift Handover',
-          description: 'Digital pass-down of notes and tasks between shifts.',
+          name: 'Swaps & Cover',
+          description: 'Staff request a swap on WhatsApp; the manager approves it in one tap.',
         },
       ],
     },
@@ -176,8 +176,8 @@ export default function Features() {
   const steps = [
     {
       step: '1',
-      title: 'Connect Your Systems',
-      description: 'Link your POS, payroll, and existing tools. Our team handles the setup.',
+      title: 'Create Your Account',
+      description: 'Pick your business type and modules. Miya loads starter automations. Under 3 minutes.',
       Icon: Plug,
     },
     {
@@ -207,14 +207,14 @@ export default function Features() {
           >
             <p className="features-page__eyebrow">
               <Sparkles size={14} aria-hidden />
-              Next-Gen Business OS
+              Every module, one system
             </p>
             <h1>
-              The Intelligent Operating System for Your Business
+              Everything your hospitality team runs, run by Miya
             </h1>
             <p className="features-page__lede">
-              Automate operations, unify scattered tools into one execution hub, and empower your team
-              through WhatsApp.
+              Tasks, checklists, shifts, clock-in, HR, incidents, stock and finance in one place. Staff
+              use WhatsApp; managers use WhatsApp or the web.
             </p>
           </motion.div>
 

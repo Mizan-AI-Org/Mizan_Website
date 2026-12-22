@@ -1,12 +1,12 @@
 {
   "name": "Mizan AI",
   "short_name": "Mizan",
-  "description": "Intelligent operating system for business operations, scheduling, and WhatsApp team ops.",
+  "description": "The operations autopilot for restaurants and hospitality teams, run on WhatsApp.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#00d98f",
+  "theme_color": "#06140f",
   "lang": "en",
   "icons": [
     {
