@@ -48,14 +48,11 @@ export function Navigation() {
         <div className="site-nav__inner">
           <a href="/" className="site-nav__brand" aria-label="Mizan AI home">
             <img
-              src={useHeroNav ? '/logo-white.png' : '/logo.png'}
+              src="/logo.png"
               alt="Mizan AI logo"
               width={36}
               height={36}
               className="site-nav__logo"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = '/logo.png';
-              }}
             />
             <span className="site-nav__brand-text">Mizan AI</span>
           </a>

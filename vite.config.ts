@@ -4,6 +4,12 @@ import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import fs from 'fs';
 import { SITE_URL, pageSeo, absoluteUrl, type PageSeo } from './src/lib/seo';
+import { prerenderHtml } from './src/lib/prerender';
+
+function withBody(html: string, route: string) {
+  const body = prerenderHtml(route);
+  return body ? html.replace('<div id="root"></div>', `<div id="root">${body}</div>`) : html;
+}
 
 const CASE_STUDIES = ['barometre', 'coastal-kitchen', 'ima-restaurant'];
 
@@ -23,6 +29,7 @@ function routeHeads(): Plugin {
     closeBundle() {
       const dist = path.resolve(__dirname, 'dist');
       const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+      fs.writeFileSync(path.join(dist, 'index.html'), withBody(template, '/'));
       const pages: PageSeo[] = Object.entries(pageSeo)
         .filter(([key]) => key !== 'home')
         .map(([, seo]) => seo);
@@ -59,7 +66,7 @@ function routeHeads(): Plugin {
         }
         const file = path.join(dist, `${seo.path.replace(/^\//, '')}.html`);
         fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, html);
+        fs.writeFileSync(file, withBody(html, seo.path));
       }
       if (!template.includes(SITE_URL)) {
         throw new Error('index.html does not use the canonical host ' + SITE_URL);
