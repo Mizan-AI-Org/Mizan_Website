@@ -158,7 +158,7 @@ export function RoutingFlow() {
           </div>
         ))}
         <div className="rf-hub" style={{ left: `${(HUB.x / W) * 100}%`, top: `${(HUB.y / H) * 100}%` }}>
-          <img src="/logo.png" alt="" width={46} height={46} />
+          <img src="/logo-96.png" alt="" width={46} height={46} />
           <strong>Miya</strong>
           <span>Understands, routes, follows up</span>
           <em>EN · FR · AR · Darija · Voice</em>

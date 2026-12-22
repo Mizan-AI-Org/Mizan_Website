@@ -5,5 +5,6 @@ import "./styles/home.css";
 import "./styles/hx.css";
 import "./styles/pages.css";
 import "./styles/polish.css";
+import "./styles/loading.css";
 
 createRoot(document.getElementById("root")!).render(<App />);

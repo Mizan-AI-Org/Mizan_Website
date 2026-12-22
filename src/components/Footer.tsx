@@ -34,7 +34,7 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           <div className="col-span-2">
             <a href="/" className="inline-flex items-center gap-2 mb-4" aria-label="Mizan AI home">
-              <img src="/logo.png" alt="Mizan AI" width={32} height={32} />
+              <img src="/logo-96.png" alt="Mizan AI" width={32} height={32} />
               <span className="text-white font-semibold">Mizan AI</span>
             </a>
             <p className="text-neutral-400 mb-6 max-w-sm">

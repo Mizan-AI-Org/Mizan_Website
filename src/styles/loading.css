@@ -1,0 +1,131 @@
+/* Skeletons and page transitions. The first-load splash lives inline in index.html. */
+
+.mz-route {
+  animation: mz-route-in 0.3s ease-out both;
+}
+@keyframes mz-route-in {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sk-page {
+  min-height: 100vh;
+  background: #fff;
+  --sk-base: #eef2f0;
+  --sk-shine: #f8faf9;
+}
+.sk-page--dark {
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, rgba(0, 217, 143, 0.14), transparent 70%),
+    #06140f;
+  --sk-base: rgba(255, 255, 255, 0.06);
+  --sk-shine: rgba(255, 255, 255, 0.13);
+}
+.sk {
+  display: block;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sk-base) 0%, var(--sk-shine) 50%, var(--sk-base) 100%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes sk-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+.sk-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 80px;
+}
+.sk-logo {
+  width: 124px;
+  height: 30px;
+}
+.sk-links {
+  width: min(360px, 30vw);
+  height: 14px;
+}
+.sk-cta {
+  width: 110px;
+  height: 42px;
+}
+.sk-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 4.5rem 0 4rem;
+}
+.sk-pill {
+  width: 150px;
+  height: 30px;
+  margin-bottom: 0.75rem;
+}
+.sk-title {
+  width: min(720px, 86%);
+  height: clamp(2.4rem, 5vw, 4rem);
+  border-radius: 18px;
+}
+.sk-title--short {
+  width: min(480px, 64%);
+}
+.sk-line {
+  width: min(560px, 80%);
+  height: 14px;
+  margin-top: 0.75rem;
+}
+.sk-line--short {
+  width: min(380px, 56%);
+  margin-top: 0;
+}
+.sk-cards {
+  display: grid;
+  gap: 1.25rem;
+  padding-bottom: 4rem;
+}
+@media (min-width: 800px) {
+  .sk-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.sk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.6rem;
+  border-radius: 24px;
+  border: 1px solid var(--sk-base);
+}
+.sk-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.sk-card__line {
+  width: 85%;
+  height: 12px;
+}
+.sk-card__line--short {
+  width: 55%;
+}
+@media (max-width: 700px) {
+  .sk-links {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mz-route,
+  .sk {
+    animation: none;
+  }
+}

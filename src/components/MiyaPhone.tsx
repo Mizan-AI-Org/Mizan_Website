@@ -60,7 +60,7 @@ export function MiyaPhone({ className = '' }: { className?: string }) {
       <div className="wa">
         <div className="wa__head">
           <ChevronLeft size={22} aria-hidden />
-          <img src="/logo.png" alt="" className="wa__avatar" width={34} height={34} />
+          <img src="/logo-96.png" alt="" className="wa__avatar" width={34} height={34} />
           <div className="wa__who">
             <p>Miya · Café Atlas</p>
             <span>online</span>
