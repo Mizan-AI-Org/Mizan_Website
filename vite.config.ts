@@ -6,9 +6,13 @@ import fs from 'fs';
 import { SITE_URL, pageSeo, absoluteUrl, type PageSeo } from './src/lib/seo';
 import { prerenderHtml } from './src/lib/prerender';
 
+const SPLASH =
+  '<div class="mz-splash" aria-hidden="true"><div class="mz-splash__mark"></div><div class="mz-splash__word">Mizan AI</div><div class="mz-splash__bar"><i></i></div></div>';
+
+/** Branded loader plus the page's crawlable text (visually hidden); React replaces both on mount. */
 function withBody(html: string, route: string) {
-  const body = prerenderHtml(route);
-  return body ? html.replace('<div id="root"></div>', `<div id="root">${body}</div>`) : html;
+  const body = prerenderHtml(route) ?? '';
+  return html.replace('<div id="root"></div>', `<div id="root">${SPLASH}${body}</div>`);
 }
 
 const CASE_STUDIES = ['barometre', 'coastal-kitchen', 'ima-restaurant'];

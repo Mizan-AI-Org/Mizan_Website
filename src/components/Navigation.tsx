@@ -48,7 +48,7 @@ export function Navigation() {
         <div className="site-nav__inner">
           <a href="/" className="site-nav__brand" aria-label="Mizan AI home">
             <img
-              src="/logo.png"
+              src="/logo-96.png"
               alt="Mizan AI logo"
               width={36}
               height={36}

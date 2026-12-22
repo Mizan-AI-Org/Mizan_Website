@@ -26,7 +26,7 @@ export function DashboardMock() {
   return (
     <div className="dash">
       <aside className="dash__side">
-        <img src="/logo.png" alt="" width={22} height={22} />
+        <img src="/logo-96.png" alt="" width={22} height={22} />
         <span className="is-on">
           <LayoutDashboard size={15} />
         </span>

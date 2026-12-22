@@ -1,13 +1,23 @@
 import "./styles/globals.css";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from "react";
 import Index from "./routes/_index";
-import Features from "./routes/features";
-import Pricing from "./routes/pricing";
-import Contact from "./routes/contact";
-import ComingSoon from "./routes/coming-soon";
-import CaseStudies from "./routes/case-studies._index";
-import Privacy from "./routes/privacy";
-import Terms from "./routes/terms";
+import { PageSkeleton } from "./components/PageSkeleton";
+
+// Home ships in the main bundle; the other pages load on demand behind a skeleton.
+const Features = lazy(() => import("./routes/features"));
+const Pricing = lazy(() => import("./routes/pricing"));
+const Contact = lazy(() => import("./routes/contact"));
+const ComingSoon = lazy(() => import("./routes/coming-soon"));
+const CaseStudies = lazy(() => import("./routes/case-studies._index"));
+const Privacy = lazy(() => import("./routes/privacy"));
+const Terms = lazy(() => import("./routes/terms"));
+
+// Read the route before the first render so no page flashes another one.
+function initialRoute() {
+  if (typeof window === "undefined") return { page: "home" as AppPage, subpath: "" };
+  migrateLegacyHashRoutes();
+  return getRouteFromLocation();
+}
 import { Analytics } from "@vercel/analytics/react";
 import { Seo, SiteJsonLd } from "./components/Seo";
 import {
@@ -18,30 +28,54 @@ import {
 import {
   getRouteFromLocation,
   migrateLegacyHashRoutes,
+  navigate,
   type AppPage,
 } from "./lib/routing";
 
 export default function App() {
-  const [page, setPage] = useState<AppPage>("home");
-  const [subpath, setSubpath] = useState("");
+  const [page, setPage] = useState<AppPage>(() => initialRoute().page);
+  const [subpath, setSubpath] = useState(() => initialRoute().subpath);
+  // The first page appears straight from the splash; later page changes fade in.
+  const navigated = useRef(false);
 
   useEffect(() => {
     const sync = () => {
       migrateLegacyHashRoutes();
       const route = getRouteFromLocation();
+      navigated.current = true;
       setPage(route.page);
       setSubpath(route.subpath);
 
       const isCaseStudyDetail =
         route.page === "case-studies" && Boolean(route.subpath);
       if (!isCaseStudyDetail) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
       }
     };
 
-    sync();
+    // Internal links switch pages in place instead of reloading the whole site.
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement | null)?.closest?.("a");
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || /\.[a-z0-9]+$/i.test(url.pathname)) return;
+      const samePage = url.pathname === window.location.pathname;
+      if (samePage && url.hash) return; // in-page anchor: let the browser scroll
+      e.preventDefault();
+      navigate(url.pathname + url.search);
+      if (url.hash) {
+        setTimeout(() => document.querySelector(url.hash)?.scrollIntoView({ behavior: "smooth" }), 350);
+      }
+    };
+
+    document.documentElement.classList.add("mz-ready");
     window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      document.removeEventListener("click", onClick);
+    };
   }, []);
 
   const seo = useMemo(() => {
@@ -100,7 +134,11 @@ export default function App() {
     <>
       <SiteJsonLd />
       <Seo {...seo} jsonLd={jsonLd} />
-      {renderPage()}
+      <Suspense fallback={<PageSkeleton dark={page !== "privacy" && page !== "terms"} />}>
+        <div key={page} className={navigated.current ? "mz-route" : undefined}>
+          {renderPage()}
+        </div>
+      </Suspense>
       <Analytics />
     </>
   );

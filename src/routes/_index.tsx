@@ -365,7 +365,7 @@ export default function Index() {
                 <span role="columnheader" />
                 {compare.cols.map((c, i) => (
                   <span key={c} role="columnheader" className={i === 3 ? 'is-us' : ''}>
-                    {i === 3 ? <img src="/logo.png" alt="" width={18} height={18} /> : null}
+                    {i === 3 ? <img src="/logo-96.png" alt="" width={18} height={18} /> : null}
                     {c}
                   </span>
                 ))}
