@@ -137,13 +137,13 @@ export function RoutingFlow() {
             <g key={r.who}>
               <path id={`rfl${i}`} d={leftPath(ROW_Y[i])} className="rf-line" />
               <path id={`rfr${i}`} d={rightPath(ROW_Y[i])} className="rf-line" style={{ stroke: r.color }} />
-              <circle r="5" className="rf-dot" style={{ fill: r.color }}>
+              <circle r="5" className="rf-dot" opacity="0" style={{ fill: r.color }}>
                 <animateMotion dur="8s" begin={`${i * 2}s`} repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.12;1" calcMode="linear">
                   <mpath href={`#rfl${i}`} />
                 </animateMotion>
                 <animate attributeName="opacity" dur="8s" begin={`${i * 2}s`} repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.12;0.13;1" />
               </circle>
-              <circle r="5" className="rf-dot" style={{ fill: r.color }}>
+              <circle r="5" className="rf-dot" opacity="0" style={{ fill: r.color }}>
                 <animateMotion dur="8s" begin={`${i * 2}s`} repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.14;0.26;1" calcMode="linear">
                   <mpath href={`#rfr${i}`} />
                 </animateMotion>

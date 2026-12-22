@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { APP_LOGIN_URL, APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 import { getRouteFromLocation } from '../lib/routing';
 
-const DARK_HERO_PAGES = new Set(['home', 'features', 'case-studies', 'contact']);
+const DARK_HERO_PAGES = new Set(['home', 'features', 'case-studies', 'contact', 'pricing']);
 
 function isHomeRoute() {
   return DARK_HERO_PAGES.has(getRouteFromLocation().page);

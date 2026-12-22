@@ -1,0 +1,344 @@
+/* Finishing touches: glass nav, shine, glow, grain, motion details. */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+::selection {
+  background: rgba(0, 217, 143, 0.32);
+  color: inherit;
+}
+
+/* ── Nav: transparent on the hero, dark frosted glass once scrolled ── */
+.site-nav--scrolled {
+  background: rgba(6, 20, 15, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+}
+.site-nav--scrolled .site-nav__brand-text,
+.site-nav--scrolled .site-nav__menu-btn {
+  color: #fff;
+}
+.site-nav--scrolled .site-nav__link,
+.site-nav--scrolled .site-nav__demo {
+  color: rgba(255, 255, 255, 0.78);
+}
+.site-nav--scrolled .site-nav__link:hover,
+.site-nav--scrolled .site-nav__demo:hover {
+  color: #fff;
+}
+.site-nav--scrolled .site-nav__trial,
+.site-nav--top .site-nav__trial {
+  background: var(--mz-green);
+  color: #06140f;
+  box-shadow: 0 8px 24px rgba(0, 217, 143, 0.3);
+}
+.site-nav--scrolled .site-nav__mobile {
+  background: rgba(6, 20, 15, 0.98);
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+.site-nav--scrolled .site-nav__mobile-link {
+  color: rgba(255, 255, 255, 0.9);
+}
+.site-nav--scrolled .site-nav__mobile-actions {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+/* Scroll progress: a thin green line under the nav (where supported) */
+@supports (animation-timeline: scroll()) {
+  .site-nav::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, #00b377, #00d98f, #9ff5d2);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation: mz-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes mz-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* ── Buttons: glossy highlight and a light sweep on hover ── */
+.mz-btn,
+.site-nav__trial {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.mz-btn--primary,
+.site-nav__trial {
+  background: linear-gradient(180deg, #2bf0ad 0%, #00d98f 55%, #00c482 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+    0 10px 30px rgba(0, 217, 143, 0.32);
+}
+.mz-btn--primary::after,
+.site-nav__trial::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mz-btn--primary:hover::after,
+.site-nav__trial:hover::after {
+  transform: translateX(120%);
+}
+.mz-btn--primary:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 16px 40px rgba(0, 217, 143, 0.42);
+}
+.mz-btn--ghost {
+  backdrop-filter: blur(8px);
+}
+.mz-btn svg {
+  transition: transform 0.25s ease;
+}
+.mz-btn:hover svg:last-child {
+  transform: translateX(3px);
+}
+
+/* ── Cards: gradient border that lights up on hover ── */
+.hx-value,
+.mz-quote,
+.hx-result,
+.cs-story,
+.ct .contact-form-panel,
+.sm-win {
+  position: relative;
+}
+.hx-value::before,
+.mz-quote::before,
+.cs-story::before,
+.ct .contact-form-panel::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(0, 217, 143, 0.9), rgba(0, 217, 143, 0) 40%, rgba(0, 217, 143, 0) 60%, rgba(0, 217, 143, 0.6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.hx-value:hover::before,
+.mz-quote:hover::before,
+.cs-story:hover::before,
+.ct .contact-form-panel:focus-within::before {
+  opacity: 1;
+}
+.mz-quote {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.mz-quote:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 50px rgba(15, 31, 25, 0.08);
+}
+.hx-result strong {
+  background: linear-gradient(180deg, #00b377, #00744d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hx-loop li {
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+}
+.hx-loop li:hover {
+  border-color: rgba(0, 217, 143, 0.45);
+  background: rgba(0, 217, 143, 0.06);
+  transform: translateY(-4px);
+}
+.hx-problem__item {
+  transition: border-color 0.3s ease;
+}
+.hx-problem__item:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.fx-module__visual {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+}
+.fx-module__visual:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 50px 90px -30px rgba(6, 20, 15, 0.55);
+}
+.sm-win {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hx-setup__step:hover .sm-win {
+  transform: translateY(-6px);
+}
+
+/* ── Hero devices: phone floats, laptop screen catches the light ── */
+.hx-float {
+  animation: mz-float 7s ease-in-out infinite;
+}
+@keyframes mz-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(-0.6deg);
+  }
+}
+.lap__glare {
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 32%),
+    linear-gradient(115deg, transparent 45%, rgba(255, 255, 255, 0.1) 50%, transparent 55%);
+  background-size: 100% 100%, 250% 100%;
+  animation: mz-glare 9s ease-in-out infinite;
+}
+@keyframes mz-glare {
+  0%,
+  60% {
+    background-position: 0 0, 130% 0;
+  }
+  100% {
+    background-position: 0 0, -30% 0;
+  }
+}
+
+/* ── Film grain on the dark sections for depth ── */
+.hx-hero,
+.hx-problem,
+.mz-section--ink,
+.hx-price,
+.mz-cta,
+.mz-footer {
+  position: relative;
+}
+.hx-hero::after,
+.hx-problem::after,
+.mz-section--ink::after,
+.hx-price::after,
+.mz-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hx-hero > *,
+.hx-problem > *,
+.mz-section--ink > *,
+.hx-price > *,
+.mz-cta > * {
+  position: relative;
+  z-index: 1;
+}
+.hx-hero > .hx-hero__aurora,
+.mz-cta > .hx-hero__aurora {
+  position: absolute;
+  z-index: 0;
+}
+.hx-hero > .hx-hero__grid-bg {
+  position: absolute;
+  z-index: 0;
+}
+
+/* Hairline glow where dark sections meet light ones */
+.hx-problem::before,
+.hx-price::before,
+.mz-cta::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 217, 143, 0.6), transparent);
+  z-index: 2;
+}
+
+/* ── Pricing dark header ── */
+.mz-pagehead--dark {
+  text-align: center;
+}
+.mz-pagehead--dark h1 {
+  max-width: 54rem;
+}
+.mz-pagehead--dark p:not(.mz-eyebrow) {
+  color: rgba(255, 255, 255, 0.74);
+}
+.mz-pagehead--dark .mz-toggle {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+}
+.mz-pagehead--dark .mz-toggle button {
+  color: rgba(255, 255, 255, 0.7);
+}
+.mz-pagehead--dark .mz-toggle button.is-active {
+  background: var(--mz-green);
+  color: #06140f;
+}
+.mz-pagehead--dark .mz-toggle button span {
+  background: rgba(0, 217, 143, 0.18);
+  color: #9ff5d2;
+}
+.mz-pagehead--dark .mz-toggle button.is-active span {
+  background: rgba(6, 20, 15, 0.15);
+  color: #06140f;
+}
+
+/* ── Footer: hairline and a giant faded wordmark ── */
+.mz-footer {
+  overflow: hidden;
+}
+.mz-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 217, 143, 0.5), transparent);
+}
+.mz-footer__mark {
+  margin: 1rem 0 -0.18em;
+  text-align: center;
+  font-size: clamp(4.5rem, 17vw, 15rem);
+  line-height: 0.9;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgba(0, 217, 143, 0.3), rgba(0, 217, 143, 0) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hx-float,
+  .lap__glare {
+    animation: none;
+  }
+  .mz-btn--primary::after,
+  .site-nav__trial::after {
+    display: none;
+  }
+}

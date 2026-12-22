@@ -122,6 +122,9 @@ export function Footer() {
           </div>
         </div>
       </div>
+      <div className="mz-footer__mark" aria-hidden>
+        Mizan AI
+      </div>
     </footer>
   );
 }

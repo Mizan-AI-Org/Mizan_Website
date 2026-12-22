@@ -130,10 +130,16 @@ export default function Pricing() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(PRICING_FAQS)) }}
       />
       <main id="main-content">
-        <header className="mz-pagehead">
+        <header className="mz-pagehead hx-hero hx-pagehero mz-pagehead--dark">
+          <div className="hx-hero__aurora" aria-hidden />
+          <div className="hx-hero__grid-bg" aria-hidden />
           <div className="container-custom">
-            <p className="mz-eyebrow">Pricing</p>
-            <h1>One platform. Unlimited staff. Only the modules you run.</h1>
+            <p className="mz-eyebrow mz-eyebrow--dark">
+              <span className="mz-dot" aria-hidden /> Pricing
+            </p>
+            <h1 className="hx-pagehero__title">
+              One platform. Unlimited staff. <span className="hx-accent">Only what you run.</span>
+            </h1>
             <p>
               Start with Miya and the platform, then add what your business needs. 14 days free,
               no card required.

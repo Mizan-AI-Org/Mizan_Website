@@ -198,7 +198,9 @@ export default function Index() {
                 transition={{ duration: 0.9, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className="hx-stage__phone"
               >
-                <MiyaPhone />
+                <div className="hx-float">
+                  <MiyaPhone />
+                </div>
               </motion.div>
             </div>
           </div>
