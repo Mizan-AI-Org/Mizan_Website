@@ -29,7 +29,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-neutral-900 text-neutral-300">
+    <footer className="mz-footer text-neutral-300">
       <div className="container-custom py-12 md:py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           <div className="col-span-2">

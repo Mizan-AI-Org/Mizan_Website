@@ -15,7 +15,7 @@ export type PageSeo = {
 };
 
 export const defaultSeo: PageSeo = {
-  title: 'Mizan AI | WhatsApp Operations Autopilot for Restaurants & Hospitality',
+  title: 'Mizan AI | Run Your Entire Business on WhatsApp',
   description:
     'Mizan AI (heymizan.ai) runs restaurant and hospitality operations on WhatsApp. Miya, your AI operations manager, assigns tasks, follows up with staff, collects photo proof and escalates what needs you. Set up in under 3 minutes.',
   path: '/',
