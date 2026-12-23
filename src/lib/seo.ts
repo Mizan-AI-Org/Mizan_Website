@@ -42,7 +42,7 @@ export const pageSeo: Record<string, PageSeo> = {
   features: {
     title: 'Features | Mizan AI: Tasks, Checklists, Scheduling & Clock-in on WhatsApp',
     description:
-      'Every Mizan AI module: tasks and accountability with photo proof, opening and closing checklists, shift scheduling, geolocation clock-in, HR files, incidents, sales, procurement and finance, all run through WhatsApp by Miya.',
+      'Try Mizan AI: tasks with photo proof, clock-in by location, voice-note incidents, stock orders, daily profit and team requests, all run on WhatsApp by Miya.',
     path: '/features',
     keywords: [
       'restaurant task management',

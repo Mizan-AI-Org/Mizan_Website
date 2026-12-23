@@ -172,13 +172,6 @@ html {
 .hx-problem__item:hover {
   border-color: rgba(255, 255, 255, 0.2);
 }
-.fx-module__visual {
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
-}
-.fx-module__visual:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 50px 90px -30px rgba(6, 20, 15, 0.55);
-}
 .sm-win {
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -341,4 +334,10 @@ html {
   .site-nav__trial::after {
     display: none;
   }
+}
+
+/* Menu button sits at the right edge, not in the grid's middle column. */
+.site-nav__menu-btn {
+  grid-column: -2;
+  justify-self: end;
 }

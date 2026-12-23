@@ -42,7 +42,7 @@ const SCENES: Scene[] = [
       { from: 'staff', kind: 'photo', caption: 'Fridge 2 · 3°C' },
       { from: 'miya', text: '✅ Logged at 08:41 with your photo. Temperature checks are done.' },
     ],
-    outcome: 'Food-safety log updated with proof',
+    outcome: 'Fridge check done, with proof',
   },
   {
     id: 'frontdesk',
