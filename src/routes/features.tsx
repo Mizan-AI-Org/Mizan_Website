@@ -1,249 +1,290 @@
-import type { ComponentType } from 'react';
-import { motion } from 'motion/react';
-import {
-  ArrowRight,
-  Check,
-  ClipboardCheck,
-  MapPin,
-  Siren,
-  Package,
-  Wallet,
-  Users,
-  MessageCircle,
-  Languages,
-  Mic,
-  Smartphone,
-} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigation } from '../components/Navigation';
 import { Footer } from '../components/Footer';
-import { PageHero } from '../components/PageHero';
-import {
-  ChecklistMock,
-  ClockInMock,
-  IncidentMock,
-  StockMock,
-  PnlMock,
-  TeamMock,
-} from '../components/mocks/ModuleMocks';
-import { SetupBusiness, SetupModules, SetupTeam } from '../components/mocks/SetupMocks';
+import { AskMiya } from '../components/features/AskMiya';
+import { TaskLoop } from '../components/features/TaskLoop';
+import { GeoDemo } from '../components/features/GeoDemo';
+import { VoiceTicket } from '../components/features/VoiceTicket';
+import { StockDemo } from '../components/features/StockDemo';
+import { HundredDirhams } from '../components/features/HundredDirhams';
+import { ApprovalsDemo } from '../components/features/ApprovalsDemo';
 import { APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 
-type Module = {
-  id: string;
-  label: string;
-  title: string;
-  text: string;
-  Icon: ComponentType<{ size?: number }>;
-  Mock: ComponentType;
-  points: { name: string; text: string }[];
-};
+const MODULES = [
+  { id: 'tasks', label: 'Tasks' },
+  { id: 'shifts', label: 'Clock-in and shifts' },
+  { id: 'incidents', label: 'Incidents' },
+  { id: 'stock', label: 'Stock' },
+  { id: 'finance', label: 'Finance' },
+  { id: 'team', label: 'Team' },
+  { id: 'all', label: 'Full list' },
+];
 
-const MODULES: Module[] = [
+const ALL: { group: string; items: string[] }[] = [
   {
-    id: 'tasks',
-    label: 'Tasks & checklists',
-    title: 'Every task done, with proof.',
-    text: 'Opening, closing, cleaning and safety routines run on WhatsApp. Staff tick them off with a live photo, and you see who did what, and when.',
-    Icon: ClipboardCheck,
-    Mock: ChecklistMock,
-    points: [
-      { name: 'Checklists that repeat', text: 'Set a routine once; Miya sends it every shift to the right people.' },
-      { name: 'Photo proof in chat', text: 'Tasks close with a live photo, location or signature.' },
-      { name: 'Reservations & orders', text: 'Bookings and customer orders in one list, with reminders for the team.' },
+    group: 'Daily work',
+    items: [
+      'Tasks for a person, a role, a department or everyone on shift',
+      'Recurring tasks',
+      'Checklists sent step by step',
+      'Photo proof',
+      'Reservations and customer orders',
+      'Announcements to a role or a branch',
     ],
   },
   {
-    id: 'shifts',
-    label: 'Clock-in & shifts',
-    title: 'Clock-in from WhatsApp. Shifts that run themselves.',
-    text: 'Staff clock in with their live location and a selfie. No hardware, no app. Schedules, reminders and overtime alerts follow from there.',
-    Icon: MapPin,
-    Mock: ClockInMock,
-    points: [
-      { name: 'Geo clock-in', text: 'Live location plus selfie, checked against your venue.' },
-      { name: 'AI scheduling', text: 'Schedules built around staff rules, availability and your labour budget.' },
-      { name: 'Reminders & alerts', text: 'A reminder before each shift, and a warning before overtime or late starts.' },
+    group: 'People',
+    items: [
+      'Clock-in with location and selfie',
+      'Weekly schedules sent on WhatsApp',
+      'Shift swaps',
+      'Time off and absences',
+      'Overtime at Moroccan rates',
+      'Timesheet export for payroll',
+      'Staff files and documents',
     ],
   },
   {
-    id: 'incidents',
-    label: 'Incidents & maintenance',
-    title: 'A voice note becomes a ticket.',
-    text: 'Anyone can report a problem in a voice note, in Darija, French, Arabic or English. Miya logs it, assigns it and follows up until it is fixed.',
-    Icon: Siren,
-    Mock: IncidentMock,
-    points: [
-      { name: 'Voice-to-ticket', text: 'Miya transcribes, files and routes every report.' },
-      { name: 'Escalation', text: 'Unresolved issues reach the right manager, with the reason.' },
-      { name: 'Announcements', text: 'One message to everyone, a role or a branch, delivered on WhatsApp.' },
+    group: 'Stock and buying',
+    items: [
+      'Stock counts on WhatsApp',
+      'Waste tracking',
+      'Orders grouped by supplier',
+      'Deliveries checked in',
+      'Buying list from expected sales',
+      'Transfers between branches',
     ],
   },
   {
-    id: 'stock',
-    label: 'Stock & purchasing',
-    title: 'Never run out mid-service.',
-    text: 'Counts happen in chat. Miya spots what is running low and drafts the order with the right supplier, ready for you to approve.',
-    Icon: Package,
-    Mock: StockMock,
-    points: [
-      { name: 'Stock counts on WhatsApp', text: 'Staff count, Miya updates levels and value.' },
-      { name: 'Reorders by supplier', text: 'Low stock becomes a drafted purchase request.' },
-      { name: 'Approvals', text: 'Spending goes through your rules before anything is ordered.' },
+    group: 'Money',
+    items: [
+      'Daily sales',
+      'Profit and loss',
+      'Supplier invoices read from a photo',
+      'Bills to pay, with reminders',
+      'Sales from your POS through our API',
+      'CSV export',
     ],
   },
   {
-    id: 'finance',
-    label: 'Sales & finance',
-    title: 'Know your numbers every day.',
-    text: 'Daily sales, food cost and labour cost in one view, fed by your POS, your invoices and your team’s hours.',
-    Icon: Wallet,
-    Mock: PnlMock,
-    points: [
-      { name: 'Profit & loss', text: 'A real P&L with food, labour and prime cost.' },
-      { name: 'Invoices & categories', text: 'Supplier invoices sorted by category automatically.' },
-      { name: 'POS connectors', text: 'Square, Clover, Lightspeed and Toast, or push sales through the API.' },
-    ],
-  },
-  {
-    id: 'team',
-    label: 'Team & HR',
-    title: 'A team that sees its own progress.',
-    text: 'Scorecards, swaps, time off and HR requests handled in chat, so managers approve in one tap and staff always know where they stand.',
-    Icon: Users,
-    Mock: TeamMock,
-    points: [
-      { name: 'Daily scorecards', text: 'Each person sees their done-on-time rate; managers see the whole team.' },
-      { name: 'Swaps & cover', text: 'Staff request a swap on WhatsApp; you approve in one tap.' },
-      { name: 'Time off & payslips', text: 'Leave requests, absences and documents, without the paperwork.' },
+    group: 'Control',
+    items: [
+      'Approval chains, up to three people',
+      'Signatures on WhatsApp, with a sealed PDF',
+      'Scorecards for each person',
+      'Several locations, compared side by side',
+      'Morning brief for managers',
+      'English, French, Arabic and Darija',
     ],
   },
 ];
 
-const PILLARS = [
-  { Icon: Smartphone, title: 'Nothing to install', text: 'Your team already has WhatsApp.' },
-  { Icon: Languages, title: 'EN · FR · العربية', text: 'Miya answers in their language.' },
-  { Icon: Mic, title: 'Voice notes welcome', text: 'Talk instead of typing.' },
-  { Icon: MessageCircle, title: 'Managers too', text: 'Everything on the web is on WhatsApp.' },
-];
+/** Marks the module the reader is in. */
+function useActiveModule() {
+  const [active, setActive] = useState('');
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-35% 0px -60% 0px' },
+    );
+    MODULES.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+  return active;
+}
+
+function KitchenClip() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined') return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setNear(true);
+          if (!still) v.play().catch(() => {});
+        } else v.pause();
+      },
+      { rootMargin: '100px' },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <figure className="fx-clip">
+      <video ref={ref} muted loop playsInline preload="none" poster={near ? '/videos/scene-kitchen.jpg' : undefined} aria-hidden>
+        <source src="/videos/scene-kitchen.webm" type="video/webm" />
+        <source src="/videos/scene-kitchen.mp4" type="video/mp4" />
+      </video>
+      <figcaption>Illustrative scene</figcaption>
+    </figure>
+  );
+}
 
 export default function Features() {
+  const active = useActiveModule();
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // Keep the current module visible in the bar on small screens.
+  useEffect(() => {
+    const bar = barRef.current;
+    const link = bar?.querySelector<HTMLElement>('[aria-current]');
+    if (bar && link) bar.scrollTo({ left: link.offsetLeft - 24, behavior: 'smooth' });
+  }, [active]);
+
   return (
-    <div className="mz-home">
+    <div className="mz-home fx">
       <Navigation />
       <main id="main-content">
-        <PageHero
-          eyebrow="Every module, one system"
-          title={
-            <>
-              Everything your business runs, <span className="hx-accent">run by Miya.</span>
-            </>
-          }
-          lede="Tasks, shifts, clock-in, incidents, stock, finance and HR in one place. Your staff use WhatsApp; you use WhatsApp or the web."
-        >
-          <nav className="fx-chips" aria-label="Modules">
-            {MODULES.map(({ id, label, Icon }) => (
-              <a key={id} href={`#${id}`} className="fx-chip">
-                <Icon size={15} /> {label}
-              </a>
-            ))}
-          </nav>
-        </PageHero>
-
-        <section className="fx-pillars">
-          <div className="container-custom fx-pillars__grid">
-            {PILLARS.map(({ Icon, title, text }) => (
-              <div key={title} className="fx-pillar">
-                <Icon size={20} aria-hidden />
-                <div>
-                  <strong>{title}</strong>
-                  <span>{text}</span>
-                </div>
-              </div>
-            ))}
+        <section className="fx-hero">
+          <div className="container-custom">
+            <h1>Send Miya a message. See the work get done.</h1>
+            <p className="fx-hero__lede">
+              Tasks, shifts, stock, money and people, all run from WhatsApp. Pick a message and try it.
+            </p>
+            <AskMiya />
           </div>
         </section>
 
-        {MODULES.map((m, i) => (
-          <section key={m.id} id={m.id} className={`fx-module ${i % 2 ? 'fx-module--alt' : ''}`}>
-            <div className="container-custom fx-module__inner">
-              <motion.div
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 0.6 }}
-                className="fx-module__copy"
-              >
-                <p className="fx-module__label">
-                  <m.Icon size={16} /> {m.label}
-                </p>
-                <h2>{m.title}</h2>
-                <p className="fx-module__text">{m.text}</p>
-                <ul className="fx-module__points">
-                  {m.points.map((p) => (
-                    <li key={p.name}>
-                      <span className="fx-check">
-                        <Check size={13} aria-hidden />
-                      </span>
-                      <div>
-                        <strong>{p.name}</strong>
-                        <span>{p.text}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 30, scale: 0.98 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 0.7, delay: 0.1 }}
-                className="fx-module__visual"
-                aria-hidden
-              >
-                <m.Mock />
-              </motion.div>
-            </div>
-          </section>
-        ))}
+        <nav className="fx-bar" aria-label="Features on this page">
+          <div className="container-custom" ref={barRef}>
+            {MODULES.map(({ id, label }) => (
+              <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>
+                {label}
+              </a>
+            ))}
+          </div>
+        </nav>
 
-        <section className="mz-section mz-section--mint">
-          <div className="container-custom">
-            <div className="mz-section__head">
-              <p className="mz-eyebrow">How it works</p>
-              <h2>Live in under 3 minutes.</h2>
-              <p>Create your account, choose your modules, invite your team on WhatsApp.</p>
+        <section id="tasks" className="fx-sec fx-tasks">
+          <div className="container-custom fx-tasks__grid">
+            <KitchenClip />
+            <div>
+              <h2>Every task ends with an answer</h2>
+              <p className="fx-lead">
+                Amina has to check the fridge at 08:30. Choose what happens next, and see what Miya does about it.
+              </p>
+              <TaskLoop />
             </div>
-            <div className="hx-setup">
-              {[
-                { n: '1', t: 'Create your account', d: 'Pick your business type; Miya loads starter automations.', C: SetupBusiness },
-                { n: '2', t: 'Choose your modules', d: 'Switch on only what you run.', C: SetupModules },
-                { n: '3', t: 'Invite your team', d: 'Everyone gets a WhatsApp. No training.', C: SetupTeam },
-              ].map(({ n, t, d, C }) => (
-                <figure key={n} className="hx-setup__step">
-                  <C />
-                  <figcaption>
-                    <span>{n}</span>
-                    <div>
-                      <strong>{t}</strong>
-                      <p>{d}</p>
-                    </div>
-                  </figcaption>
-                </figure>
+          </div>
+        </section>
+
+        <section id="shifts" className="fx-geo">
+          <GeoDemo />
+          <div className="container-custom fx-geo__copy">
+            <h2>Nobody clocks in from the bus</h2>
+            <p className="fx-lead">
+              Staff send their live location and a selfie on WhatsApp. It only works inside the circle you set around
+              your venue. Move Youssef and see.
+            </p>
+          </div>
+        </section>
+        <div className="fx-facts">
+          <div className="container-custom">
+            <p>
+              <strong>Schedules</strong> go out on WhatsApp, and each person sees their own week.
+            </p>
+            <p>
+              <strong>Late arrivals</strong> reach the manager during the shift, not at the end of the month.
+            </p>
+            <p>
+              <strong>Overtime</strong> is worked out at Moroccan rates from the hours actually clocked.
+            </p>
+          </div>
+        </div>
+
+        <section id="incidents" className="fx-sec fx-voice">
+          <div className="container-custom">
+            <h2>Say it how you’d say it</h2>
+            <p className="fx-lead">
+              Something breaks and Karim holds the mic button. Whatever language he speaks, the same ticket reaches the
+              right person.
+            </p>
+            <VoiceTicket />
+          </div>
+        </section>
+
+        <section id="stock" className="fx-sec fx-stock">
+          <div className="container-custom">
+            <div className="fx-split">
+              <h2>Count the shelf. The order writes itself.</h2>
+              <p className="fx-lead">
+                Your team sends the count on WhatsApp. Miya compares it with the level you want to keep and drafts the
+                order. Nothing is bought until you approve it.
+              </p>
+            </div>
+            <StockDemo />
+          </div>
+        </section>
+
+        <section id="finance" className="fx-sec fx-finance">
+          <div className="container-custom fx-finance__grid">
+            <div className="fx-finance__head">
+              <h2>Where do 100 dirhams go?</h2>
+              <p className="fx-lead">
+                Mizan puts your sales, invoices and clocked hours together, so you know what each 100 MAD leaves you
+                before the month is over.
+              </p>
+            </div>
+            <HundredDirhams />
+          </div>
+        </section>
+
+        <section id="team" className="fx-sec fx-team">
+          <div className="container-custom fx-team__grid">
+            <div>
+              <h2>Answer your team in one tap</h2>
+              <p className="fx-lead">
+                Swaps, days off, advances and purchases reach you on WhatsApp with what you need to decide. Go ahead,
+                clear the list.
+              </p>
+            </div>
+            <ApprovalsDemo />
+          </div>
+        </section>
+
+        <section id="all" className="fx-sec fx-all">
+          <div className="container-custom">
+            <h2>Everything in Mizan</h2>
+            <div className="fx-all__grid">
+              {ALL.map((g) => (
+                <div key={g.group}>
+                  <h3>{g.group}</h3>
+                  <ul>
+                    {g.items.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
               ))}
             </div>
+            <p className="fx-all__price">
+              From 490 MAD a month with unlimited staff. Add only the modules you use. <a href="/pricing">See pricing</a>
+            </p>
           </div>
         </section>
 
         <section className="mz-cta hx-cta">
           <div className="hx-hero__aurora" aria-hidden />
           <div className="container-custom mz-cta__inner">
-            <h2>See it run your next shift.</h2>
-            <p>14 days free. Unlimited staff. Pay only for the modules you switch on.</p>
+            <h2>Try it on your next shift</h2>
+            <p>Free for 14 days, no card needed. Your team already has the app.</p>
             <div className="mz-hero__ctas mz-hero__ctas--center">
               <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary mz-btn--lg">
-                Start free <ArrowRight size={18} aria-hidden />
+                Start free
               </a>
-              <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--ghost mz-btn--lg">
+              <a
+                href={CALENDLY_DEMO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mz-btn mz-btn--ghost mz-btn--lg"
+              >
                 Book a demo
               </a>
             </div>
