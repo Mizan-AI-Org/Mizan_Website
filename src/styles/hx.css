@@ -1974,3 +1974,185 @@
 .site-nav--top .site-nav__mobile {
   background: rgba(6, 20, 15, 0.98);
 }
+
+/* ───────────── HERO v2: phone beside the laptop, live dashboard ───────────── */
+/* The laptop shifts left and the phone sits on its right edge, overlapping only the bezel. */
+@media (min-width: 700px) and (max-width: 999px) {
+  .lap {
+    --s: 0.84;
+  }
+  .hx-stage__laptop {
+    left: -73px;
+  }
+  .hx-stage__phone .iph {
+    --s: 0.58;
+  }
+  .hx-stage__phone {
+    left: calc(50% + 168px);
+  }
+}
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .lap {
+    --s: 1.12;
+  }
+  .hx-stage__laptop {
+    left: -99px;
+  }
+  .hx-stage__phone .iph {
+    --s: 0.78;
+  }
+  .hx-stage__phone {
+    left: calc(50% + 223px);
+  }
+}
+@media (min-width: 1280px) {
+  .lap {
+    --s: 1.38;
+  }
+  .hx-stage__laptop {
+    left: -109px;
+  }
+  .hx-stage__phone .iph {
+    --s: 0.86;
+  }
+  .hx-stage__phone {
+    left: calc(50% + 292px);
+  }
+}
+
+.dash__main {
+  position: relative;
+}
+.dash__clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: #0f1f19;
+}
+.dash__live i {
+  animation: dash-pulse 1.6s ease-out infinite;
+}
+@keyframes dash-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 194, 127, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 0.6em rgba(0, 194, 127, 0);
+  }
+}
+.dash__bell {
+  position: relative;
+}
+.dash__bell i {
+  position: absolute;
+  top: -0.15em;
+  right: -0.2em;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 0.15em #fff;
+  animation: dash-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dash__toast {
+  position: absolute;
+  bottom: 1em;
+  right: 1.2em;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.5em 0.85em;
+  border-radius: 0.8em;
+  background: #06140f;
+  color: #fff;
+  font-size: 0.95em;
+  font-weight: 600;
+  box-shadow: 0 0.8em 2em rgba(6, 20, 15, 0.25);
+  animation: dash-toast 2.2s ease both;
+}
+.dash__toast svg {
+  color: #00d98f;
+  width: 1.1em;
+  height: 1.1em;
+}
+@keyframes dash-toast {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.6em) scale(0.96);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.3em);
+  }
+}
+.dash__note {
+  animation: dash-note 0.5s ease both;
+}
+@keyframes dash-note {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+.dash__kpi--ring .fill {
+  transition: stroke-dasharray 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dash__kpi strong,
+.dash__list-head span:last-child {
+  font-variant-numeric: tabular-nums;
+}
+.dash__row {
+  transition: background-color 0.6s ease;
+}
+.dash__row.is-new {
+  animation: dash-row-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  background: #e6faf2;
+}
+@keyframes dash-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.8em);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    max-height: 6em;
+  }
+}
+.dash__chip {
+  animation: dash-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes dash-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.dash__chip--escalated {
+  background: #fff4e5;
+  color: #c2410c;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash__live i,
+  .dash__toast,
+  .dash__note,
+  .dash__row.is-new,
+  .dash__chip,
+  .dash__bell i {
+    animation: none;
+  }
+}
