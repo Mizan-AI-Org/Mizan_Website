@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
+import { useStoryStep } from '../lib/useStoryClock';
 import { CheckCheck, Camera, MapPin, ChevronLeft, Video, Phone, Plus, Mic } from 'lucide-react';
 import { IPhone } from './devices/IPhone';
 
@@ -33,20 +33,11 @@ const CONVERSATION: Bubble[] = [
   },
 ];
 
-const STEP_MS = 2100;
 const WAVE = [4, 9, 14, 7, 12, 16, 10, 6, 13, 8, 15, 11, 5, 9, 12, 7, 4, 10, 14, 6];
 
 export function MiyaPhone({ className = '' }: { className?: string }) {
-  const reduce = useReducedMotion();
-  const [shown, setShown] = useState(reduce ? CONVERSATION.length : 1);
-
-  useEffect(() => {
-    if (reduce) return;
-    const timer = window.setInterval(() => {
-      setShown((n) => (n >= CONVERSATION.length + 2 ? 1 : n + 1));
-    }, STEP_MS);
-    return () => window.clearInterval(timer);
-  }, [reduce]);
+  // Shared with the laptop dashboard so both devices tell the same story.
+  const shown = useStoryStep() + 1;
 
   const end = Math.min(shown, CONVERSATION.length);
   const visible = CONVERSATION.slice(Math.max(0, end - 3), end);

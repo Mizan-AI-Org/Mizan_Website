@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState , useRef } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Navigation } from '../components/Navigation';
 import { Footer } from '../components/Footer';
+import { useStoryVisibility } from '../lib/useStoryClock';
 import { MiyaPhone } from '../components/MiyaPhone';
 import { Laptop } from '../components/devices/Laptop';
 import { DashboardMock } from '../components/mocks/DashboardMock';
@@ -128,6 +129,8 @@ function Faq() {
 }
 
 export default function Index() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  useStoryVisibility(stageRef);
   return (
     <div className="mz-home">
       <Navigation />
@@ -181,7 +184,7 @@ export default function Index() {
               </ul>
             </motion.div>
 
-            <div className="hx-stage">
+            <div className="hx-stage" ref={stageRef}>
               <motion.div
                 initial={{ opacity: 0, y: 40, rotateX: 8 }}
                 animate={{ opacity: 1, y: 0, rotateX: 0 }}
