@@ -16,6 +16,17 @@ export const PRERENDER: Record<string, PageContent> = {
       { h2: 'The problem', p: 'Over 50% staff turnover, 4 to 6 hours a week lost chasing tasks, and one WhatsApp group for every kind of problem. Decisions get made too late.' },
       { h2: 'Your team talks. Miya routes it.', p: 'Voice notes, French, Arabic, English: every message lands with the right person and the right system, from inventory and maintenance to HR and time off.' },
       {
+        h2: 'Mizan in action: every role, every shift',
+        items: [
+          'Waiter: clocks in on site from WhatsApp and gets the first task',
+          'Chef: sends a fridge photo, Miya logs the temperature check with proof',
+          'Receptionist: reports a broken AC, Miya routes it to maintenance',
+          'Housekeeper: closes the room checklist with a photo, the front desk is told',
+          'Bartender: a voice note about low stock becomes a drafted reorder',
+          'Manager: approves everything waiting in one tap',
+        ],
+      },
+      {
         h2: 'What Miya does',
         items: [
           'AI operations assistant on WhatsApp and the web',

@@ -24,6 +24,7 @@ import { useStoryVisibility } from '../lib/useStoryClock';
 import { MiyaPhone } from '../components/MiyaPhone';
 import { Laptop } from '../components/devices/Laptop';
 import { DashboardMock } from '../components/mocks/DashboardMock';
+import { SceneReel } from '../components/SceneReel';
 import { RoutingFlow } from '../components/mocks/RoutingFlow';
 import { SetupBusiness, SetupModules, SetupTeam } from '../components/mocks/SetupMocks';
 import { LogoMarquee } from '../components/LogoMarquee';
@@ -251,6 +252,23 @@ export default function Index() {
         </section>
 
         {/* VALUES */}
+        {/* MIZAN IN ACTION */}
+        <section className="mz-section hx-action" aria-labelledby="action-title">
+          <div className="container-custom">
+            <motion.div {...reveal} className="mz-section__head mz-section__head--light">
+              <p className="mz-eyebrow mz-eyebrow--dark">Mizan in action</p>
+              <h2 id="action-title">One app your team already has. Every role, every shift.</h2>
+              <p>
+                From the first clock-in to the last approval, your team just uses WhatsApp. Miya logs the
+                proof, routes the problems and tells you only what needs you.
+              </p>
+            </motion.div>
+            <motion.div {...reveal}>
+              <SceneReel />
+            </motion.div>
+          </div>
+        </section>
+
         <section className="mz-section mz-section--sand">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head">
