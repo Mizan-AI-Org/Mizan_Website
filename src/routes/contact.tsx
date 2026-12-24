@@ -15,9 +15,27 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { useState } from 'react';
+import { dir, locale, lp, useT } from '../i18n';
 import { CALENDLY_DEMO_URL, SALES_EMAIL, SALES_WHATSAPP_URL } from '../lib/links';
 
+/** Browser validation messages, in the page's language instead of the browser's. */
+function useFieldMessages() {
+  const t = useT().contact.errors;
+  return {
+    onInvalid: (e: React.FormEvent<HTMLInputElement>) => {
+      const el = e.currentTarget;
+      el.setCustomValidity('');
+      if (el.validity.valueMissing) el.setCustomValidity(t.required);
+      else if (el.validity.typeMismatch) el.setCustomValidity(t.email);
+      else if (el.validity.patternMismatch) el.setCustomValidity(t.phone);
+    },
+    onInput: (e: React.FormEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity(''),
+  };
+}
+
 export default function Contact() {
+  const t = useT().contact;
+  const checked = useFieldMessages();
   const [locations, setLocations] = useState('');
   const [employees, setEmployees] = useState('');
   const [interest, setInterest] = useState('');
@@ -26,6 +44,9 @@ export default function Contact() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [mailFallback, setMailFallback] = useState(false);
 
+  // Arabic writes "and" joined to the next word.
+  const joined = locale === 'ar' ? '' : ' ';
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
@@ -33,7 +54,7 @@ export default function Contact() {
     const form = e.currentTarget;
 
     if (!locations || !employees || !interest) {
-      setErrorMessage('Please fill in all required fields (Number of Locations, Employees, and Interest).');
+      setErrorMessage(t.errors.missing);
       return;
     }
 
@@ -52,17 +73,17 @@ export default function Contact() {
     if (!formspreeId) {
       const field = (key: string) => String(formData.get(key) ?? '').trim();
       const body = [
-        `Name: ${field('firstName')} ${field('lastName')}`.trim(),
-        `Email: ${field('email')}`,
-        `Phone / WhatsApp: ${field('phone')}`,
-        `Business: ${field('businessName')}`,
-        `Locations: ${locations}`,
-        `Employees: ${employees}`,
-        `Interested in: ${interest}`,
+        `${t.mail.name}: ${field('firstName')} ${field('lastName')}`.trim(),
+        `${t.email}: ${field('email')}`,
+        `${t.mail.phone}: ${field('phone')}`,
+        `${t.mail.business}: ${field('businessName')}`,
+        `${t.mail.locations}: ${locations}`,
+        `${t.mail.employees}: ${employees}`,
+        `${t.mail.interest}: ${interest}`,
         '',
         field('message'),
       ].join('\n');
-      const subject = `Mizan AI enquiry: ${field('businessName') || field('firstName')}`;
+      const subject = `${t.mail.subject}: ${field('businessName') || field('firstName')}`;
       window.location.href = `mailto:${SALES_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       setMailFallback(true);
       setShowSuccess(true);
@@ -93,12 +114,10 @@ export default function Contact() {
         setEmployees('');
         setInterest('');
       } else {
-        setErrorMessage(
-          `Something went wrong. Please email us at ${SALES_EMAIL} or message us on WhatsApp.`
-        );
+        setErrorMessage(t.errors.server(SALES_EMAIL));
       }
     } catch {
-      setErrorMessage('Network error. Please check your connection and try again.');
+      setErrorMessage(t.errors.network);
     } finally {
       setIsSubmitting(false);
     }
@@ -109,20 +128,20 @@ export default function Contact() {
       <Navigation />
 
       <PageHero
-        eyebrow="Contact"
+        eyebrow={t.eyebrow}
         title={
           <>
-            Let's talk about <span className="hx-accent">your business.</span>
+            {t.title} <span className="hx-accent">{t.titleAccent}</span>
           </>
         }
-        lede="A demo, a rollout across your locations, or a question about Miya. We reply within one business day, usually much sooner."
+        lede={t.lede}
       >
         <div className="ct-quick">
           <a href={SALES_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--primary mz-btn--lg">
-            <MessageCircle size={18} aria-hidden /> Chat on WhatsApp
+            <MessageCircle size={18} aria-hidden /> {t.chat}
           </a>
           <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--ghost mz-btn--lg">
-            <CalendarDays size={18} aria-hidden /> Book a 30-min demo
+            <CalendarDays size={18} aria-hidden /> {t.demo}
           </a>
         </div>
       </PageHero>
@@ -137,8 +156,8 @@ export default function Contact() {
               transition={{ delay: 0.08 }}
               className="contact-form-panel"
             >
-              <h2>Send us a message</h2>
-              <p className="ct-sub">Tell us a little about your business and we will tailor the demo.</p>
+              <h2>{t.formTitle}</h2>
+              <p className="ct-sub">{t.formText}</p>
 
               {showSuccess ? (
                 <motion.div
@@ -156,19 +175,18 @@ export default function Contact() {
                   >
                     <CheckCircle2 size={36} />
                   </motion.div>
-                  <h3>{mailFallback ? 'Your email is ready to send' : 'Message sent'}</h3>
+                  <h3>{mailFallback ? t.ok.mailTitle : t.ok.sentTitle}</h3>
                   <p>
                     {mailFallback ? (
                       <>
-                        We opened your email app with your details filled in. Press send and we'll
-                        reply within one business day. Prefer chat?{' '}
+                        {t.ok.mailText}{' '}
                         <a href={SALES_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                          Message us on WhatsApp
+                          {t.ok.mailLink}
                         </a>
                         .
                       </>
                     ) : (
-                      "Thanks for reaching out. We'll get back to you within one business day."
+                      t.ok.sentText
                     )}
                   </p>
                   <button
@@ -178,7 +196,7 @@ export default function Contact() {
                       setErrorMessage(null);
                     }}
                   >
-                    Send another message
+                    {t.ok.again}
                   </button>
                 </motion.div>
               ) : (
@@ -194,119 +212,125 @@ export default function Contact() {
                     </div>
                   )}
                   <input type="hidden" name="form-name" value="contact" />
+                  <input type="hidden" name="language" value={locale} />
                   <input type="hidden" name="locations" value={locations} required />
                   <input type="hidden" name="employees" value={employees} required />
                   <input type="hidden" name="interest" value={interest} required />
                   <p hidden>
                     <label>
-                      Don't fill this out: <input name="bot-field" />
+                      {t.trap} <input name="bot-field" />
                     </label>
                   </p>
 
                   <div className="contact-form__row">
                     <div className="contact-form__field">
-                      <Label htmlFor="firstName">First Name</Label>
-                      <Input id="firstName" name="firstName" placeholder="John" required />
+                      <Label htmlFor="firstName">{t.firstName}</Label>
+                      <Input id="firstName" name="firstName" placeholder={t.firstNamePh} required {...checked} />
                     </div>
                     <div className="contact-form__field">
-                      <Label htmlFor="lastName">Last Name</Label>
-                      <Input id="lastName" name="lastName" placeholder="Doe" required />
+                      <Label htmlFor="lastName">{t.lastName}</Label>
+                      <Input id="lastName" name="lastName" placeholder={t.lastNamePh} required {...checked} />
                     </div>
                   </div>
 
                   <div className="contact-form__row">
                     <div className="contact-form__field">
-                      <Label htmlFor="email">Email</Label>
+                      <Label htmlFor="email">{t.email}</Label>
                       <Input
                         id="email"
                         name="email"
                         type="email"
-                        placeholder="john@company.com"
+                        placeholder={t.emailPh}
+                        dir="ltr"
+                        {...checked}
                         required
                       />
                     </div>
                     <div className="contact-form__field">
-                      <Label htmlFor="phone">Phone Number</Label>
+                      <Label htmlFor="phone">{t.phone}</Label>
                       <Input
                         id="phone"
                         name="phone"
                         type="tel"
                         placeholder="+212 6 00 00 00 00"
+                        dir="ltr"
+                        {...checked}
                         pattern="^[+()\-\s\d]{7,}$"
                       />
                     </div>
                   </div>
 
                   <div className="contact-form__field">
-                    <Label htmlFor="businessName">Business Name</Label>
-                    <Input id="businessName" name="businessName" placeholder="Your Business" />
+                    <Label htmlFor="businessName">{t.business}</Label>
+                    <Input id="businessName" name="businessName" placeholder={t.businessPh} />
                   </div>
 
                   <div className="contact-form__row">
                     <div className="contact-form__field">
-                      <Label htmlFor="locations">Number of Locations</Label>
-                      <Select value={locations} onValueChange={setLocations}>
+                      <Label htmlFor="locations">{t.locations}</Label>
+                      <Select dir={dir} value={locations} onValueChange={setLocations}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select..." />
+                          <SelectValue placeholder={t.select} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="1">1 location</SelectItem>
-                          <SelectItem value="2-3">2-3 locations</SelectItem>
-                          <SelectItem value="4-10">4-10 locations</SelectItem>
-                          <SelectItem value="11+">11+ locations</SelectItem>
+                          <SelectItem value="1">{t.locationsOpt[0]}</SelectItem>
+                          <SelectItem value="2-3">{t.locationsOpt[1]}</SelectItem>
+                          <SelectItem value="4-10">{t.locationsOpt[2]}</SelectItem>
+                          <SelectItem value="11+">{t.locationsOpt[3]}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="contact-form__field">
-                      <Label htmlFor="employees">Number of Employees</Label>
-                      <Select value={employees} onValueChange={setEmployees}>
+                      <Label htmlFor="employees">{t.employees}</Label>
+                      <Select dir={dir} value={employees} onValueChange={setEmployees}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select..." />
+                          <SelectValue placeholder={t.select} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="1-20">1-20 employees</SelectItem>
-                          <SelectItem value="21-50">21-50 employees</SelectItem>
-                          <SelectItem value="51-100">51-100 employees</SelectItem>
-                          <SelectItem value="101+">101+ employees</SelectItem>
+                          <SelectItem value="1-20">{t.employeesOpt[0]}</SelectItem>
+                          <SelectItem value="21-50">{t.employeesOpt[1]}</SelectItem>
+                          <SelectItem value="51-100">{t.employeesOpt[2]}</SelectItem>
+                          <SelectItem value="101+">{t.employeesOpt[3]}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
 
                   <div className="contact-form__field">
-                    <Label htmlFor="interest">What are you interested in?</Label>
-                    <Select value={interest} onValueChange={setInterest}>
+                    <Label htmlFor="interest">{t.interest}</Label>
+                    <Select dir={dir} value={interest} onValueChange={setInterest}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select..." />
+                        <SelectValue placeholder={t.select} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="trial">Start a free trial</SelectItem>
-                        <SelectItem value="demo">Schedule a demo</SelectItem>
-                        <SelectItem value="pricing">Discuss pricing</SelectItem>
-                        <SelectItem value="integration">Integration questions</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
+                        <SelectItem value="trial">{t.interestOpt.trial}</SelectItem>
+                        <SelectItem value="demo">{t.interestOpt.demo}</SelectItem>
+                        <SelectItem value="pricing">{t.interestOpt.pricing}</SelectItem>
+                        <SelectItem value="integration">{t.interestOpt.integration}</SelectItem>
+                        <SelectItem value="other">{t.interestOpt.other}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="contact-form__field">
-                    <Label htmlFor="message">Message</Label>
+                    <Label htmlFor="message">{t.message}</Label>
                     <Textarea
                       id="message"
                       name="message"
-                      placeholder="Tell us about your business and what you're looking for..."
+                      placeholder={t.messagePh}
                       className="contact-form__message"
                     />
                   </div>
 
                   <button type="submit" disabled={isSubmitting} className="contact-form__submit">
-                    <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
+                    <span>{isSubmitting ? t.sending : t.submit}</span>
                     {!isSubmitting && <Send size={18} />}
                   </button>
 
                   <p className="contact-form__legal">
-                    By submitting this form, you agree to our{' '}
-                    <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>.
+                    {t.legal.before}{' '}
+                    <a href={lp('/privacy')}>{t.legal.privacy}</a> {t.legal.and}{joined}
+                    <a href={lp('/terms')}>{t.legal.terms}</a>.
                   </p>
                 </form>
               )}
@@ -319,14 +343,14 @@ export default function Contact() {
               className="contact-aside"
             >
               <div className="contact-aside__card">
-                <h3>Contact information</h3>
+                <h3>{t.info.title}</h3>
                 <ul className="contact-aside__list">
                   <li>
                     <span className="contact-aside__icon">
                       <Mail size={18} />
                     </span>
                     <div>
-                      <strong>Email</strong>
+                      <strong>{t.email}</strong>
                       <a href="mailto:sales@heymizan.ai">sales@heymizan.ai</a>
                     </div>
                   </li>
@@ -335,9 +359,9 @@ export default function Contact() {
                       <Phone size={18} />
                     </span>
                     <div>
-                      <strong>Phone</strong>
-                      <a href="tel:+212784476751">+212 784476751</a>
-                      <span>Mon–Fri, 9:00–18:00 Morocco time</span>
+                      <strong>{t.info.phone}</strong>
+                      <a href="tel:+212784476751" dir="ltr">+212 784476751</a>
+                      <span>{t.info.hours}</span>
                     </div>
                   </li>
                   <li>
@@ -345,22 +369,17 @@ export default function Contact() {
                       <MapPin size={18} />
                     </span>
                     <div>
-                      <strong>Office</strong>
-                      <p>Marrakech, Morocco</p>
+                      <strong>{t.info.office}</strong>
+                      <p>{t.info.address}</p>
                     </div>
                   </li>
                 </ul>
               </div>
 
               <div className="contact-aside__card contact-aside__card--muted">
-                <h3>Why choose Mizan?</h3>
+                <h3>{t.why.title}</h3>
                 <ul className="contact-aside__benefits">
-                  {[
-                    '14-day free trial, no card required',
-                    'Set up in under 3 minutes',
-                    'Unlimited staff on every plan',
-                    'Monthly billing, cancel any time',
-                  ].map((item) => (
+                  {t.why.list.map((item) => (
                     <li key={item}>
                       <Check size={16} />
                       <span>{item}</span>
@@ -370,13 +389,11 @@ export default function Contact() {
               </div>
 
               <div className="contact-aside__card contact-aside__card--accent">
-                <h3>Response time</h3>
+                <h3>{t.response.title}</h3>
+                <p>{t.response.text}</p>
                 <p>
-                  We reply to every enquiry within one business day, usually much sooner.
-                </p>
-                <p>
-                  Existing customers can reach us 24/7 on{' '}
-                  <a href="tel:+212784476751">+212 784476751</a> for urgent support.
+                  {t.response.before}{' '}
+                  <a href="tel:+212784476751" dir="ltr">+212 784476751</a> {t.response.after}
                 </p>
               </div>
             </motion.aside>
@@ -387,9 +404,9 @@ export default function Contact() {
       <section className="mz-section mz-section--sand">
         <div className="container-custom mz-faq-wrap">
           <div className="mz-section__head mz-section__head--left">
-            <p className="mz-eyebrow">Quick answers</p>
-            <h2>Before you write</h2>
-            <p>The questions we hear most from new teams.</p>
+            <p className="mz-eyebrow">{t.faq.eyebrow}</p>
+            <h2>{t.faq.title}</h2>
+            <p>{t.faq.text}</p>
           </div>
           <ContactFaq />
         </div>
@@ -400,39 +417,21 @@ export default function Contact() {
   );
 }
 
-const CONTACT_FAQS = [
-  {
-    q: 'How long does setup take?',
-    a: 'Under 3 minutes to create your account, pick your modules and invite your team on WhatsApp. For groups, we plan the rollout with you.',
-  },
-  {
-    q: 'Do you integrate with my POS?',
-    a: "Mizan has connectors for Square, Clover, Lightspeed and Toast, and other systems can push sales through our API. Tell us what you use and we'll confirm it for your setup.",
-  },
-  {
-    q: 'What if I need help after setup?',
-    a: 'Ask Miya first: she knows the product. Our team is on WhatsApp and email for anything else.',
-  },
-  {
-    q: 'Can I try before committing?',
-    a: 'Yes. Every account starts with 14 days free with the modules you choose. No credit card required.',
-  },
-];
-
 function ContactFaq() {
+  const { list } = useT().contact.faq;
   const [open, setOpen] = useState<number | null>(0);
   return (
     <div className="mz-faq">
-      {CONTACT_FAQS.map((item, i) => {
+      {list.map((item, i) => {
         const isOpen = open === i;
         return (
-          <div key={item.q} className={`mz-faq__item ${isOpen ? 'is-open' : ''}`}>
+          <div key={item.question} className={`mz-faq__item ${isOpen ? 'is-open' : ''}`}>
             <button type="button" className="mz-faq__q" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>
-              <span>{item.q}</span>
+              <span>{item.question}</span>
               {isOpen ? <Minus size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
             </button>
             <div className="mz-faq__a" hidden={!isOpen}>
-              <p>{item.a}</p>
+              <p>{item.answer}</p>
             </div>
           </div>
         );

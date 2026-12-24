@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { dir } from '../../i18n';
 
 type Props = {
   children: ReactNode;
@@ -32,7 +33,7 @@ function StatusIcons() {
 /** A photoreal iPhone drawn in CSS: titanium band, buttons, Dynamic Island, glass. */
 export function IPhone({ children, statusBar = 'light', className = '', label }: Props) {
   return (
-    <div className={`iph ${className}`} role={label ? 'img' : undefined} aria-label={label}>
+    <div dir="ltr" className={`iph ${className}`} role={label ? 'img' : undefined} aria-label={label}>
       <span className="iph__btn iph__btn--action" aria-hidden />
       <span className="iph__btn iph__btn--volup" aria-hidden />
       <span className="iph__btn iph__btn--voldown" aria-hidden />
@@ -47,7 +48,7 @@ export function IPhone({ children, statusBar = 'light', className = '', label }:
             <div className="iph__island" aria-hidden>
               <span />
             </div>
-            <div className="iph__content">{children}</div>
+            <div className="iph__content" dir={dir}>{children}</div>
             <div className="iph__home" aria-hidden />
             <div className="iph__glass" aria-hidden />
           </div>

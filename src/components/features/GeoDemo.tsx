@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../../i18n';
 
 const RADIUS_M = 100;
 const MAX_M = 260;
@@ -7,6 +8,7 @@ const K = 1.7;
 
 /** Drag a person toward the venue: clock-in only works inside the circle. */
 export function GeoDemo() {
+  const { geo: t, phone } = useT();
   const [d, setD] = useState(210);
   const inside = d <= RADIUS_M;
   // Walks in along the street from the lower right.
@@ -30,21 +32,21 @@ export function GeoDemo() {
         <circle className="geo__zone" cx="600" cy="330" r={RADIUS_M * K} />
         <circle className="geo__venue" cx="600" cy="330" r="13" />
         <text className="geo__name" x="600" y="304" textAnchor="middle">
-          Café Atlas
+          {phone.venue}
         </text>
         <line className="geo__line" x1="600" y1="330" x2={x} y2={y} />
         <g transform={`translate(${x} ${y})`} className="geo__me">
           <circle r="30" />
           <circle r="17" />
           <text y="6" textAnchor="middle">
-            Y
+            {t.initial}
           </text>
         </g>
       </svg>
 
       <div className="geo__panel">
         <label htmlFor="geo-range">
-          Youssef is <output htmlFor="geo-range">{d} m</output> from the café
+          {t.before} <output htmlFor="geo-range">{d} {t.unit}</output> {t.after}
         </label>
         <input
           id="geo-range"
@@ -54,16 +56,14 @@ export function GeoDemo() {
           step={5}
           value={MAX_M - d}
           onChange={(e) => setD(MAX_M - Number(e.target.value))}
-          aria-valuetext={`${d} metres away, ${inside ? 'can clock in' : 'too far to clock in'}`}
+          aria-valuetext={t.value(d, inside)}
         />
         <div className="geo__ends" aria-hidden>
-          <span>On the way</span>
-          <span>At the door</span>
+          <span>{t.way}</span>
+          <span>{t.door}</span>
         </div>
         <p className="geo__reply" aria-live="polite">
-          {inside
-            ? 'You’re clocked in at 08:57. Have a good shift, Youssef!'
-            : 'You’re too far from Café Atlas to clock in. Send your location again when you arrive.'}
+          {inside ? t.ok : t.far}
         </p>
       </div>
     </div>

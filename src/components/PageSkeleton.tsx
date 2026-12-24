@@ -1,7 +1,9 @@
+import { useT } from '../i18n';
+
 /** Shown while a page's code loads: the shape of a page hero and content cards, shimmering. */
 export function PageSkeleton({ dark = true }: { dark?: boolean }) {
   return (
-    <div className={`sk-page ${dark ? 'sk-page--dark' : ''}`} role="status" aria-label="Loading page">
+    <div className={`sk-page ${dark ? 'sk-page--dark' : ''}`} role="status" aria-label={useT().loading}>
       <div className="sk-nav container-custom">
         <span className="sk sk-logo" />
         <span className="sk sk-links" />

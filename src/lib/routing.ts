@@ -1,3 +1,5 @@
+import { splitLocale } from '../i18n/locales';
+
 export type AppPage =
   | 'home'
   | 'features'
@@ -24,7 +26,7 @@ export function normalizePath(pathname: string) {
 }
 
 export function getRouteFromLocation(): { page: AppPage; subpath: string } {
-  const path = normalizePath(window.location.pathname);
+  const path = normalizePath(splitLocale(window.location.pathname)[1]);
   const segments = path.split('/').filter(Boolean);
   const first = segments[0] as AppPage | undefined;
 

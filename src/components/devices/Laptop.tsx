@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { dir } from '../../i18n';
 import { Lock } from 'lucide-react';
 
 type Props = {
@@ -11,7 +12,7 @@ type Props = {
 /** A photoreal aluminium laptop with a browser window, drawn in CSS. */
 export function Laptop({ children, url = 'app.heymizan.ai', className = '', label }: Props) {
   return (
-    <div className={`lap ${className}`} role={label ? 'img' : undefined} aria-label={label}>
+    <div dir="ltr" className={`lap ${className}`} role={label ? 'img' : undefined} aria-label={label}>
       <div className="lap__lid">
         <div className="lap__bezel">
           <span className="lap__cam" aria-hidden />
@@ -27,7 +28,7 @@ export function Laptop({ children, url = 'app.heymizan.ai', className = '', labe
               </span>
               <span className="lap__spacer" />
             </div>
-            <div className="lap__content">{children}</div>
+            <div className="lap__content" dir={dir}>{children}</div>
             <div className="lap__glare" aria-hidden />
           </div>
         </div>

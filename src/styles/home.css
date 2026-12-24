@@ -167,7 +167,7 @@
   position: absolute;
   width: 520px;
   height: 520px;
-  right: -120px;
+  inset-inline-end: -120px;
   bottom: -220px;
   background: radial-gradient(circle, rgba(0, 217, 143, 0.35), transparent 65%);
   filter: blur(30px);
@@ -325,12 +325,12 @@
 .mz-bubble--miya {
   align-self: flex-start;
   background: #fff;
-  border-top-left-radius: 2px;
+  border-start-start-radius: 2px;
 }
 .mz-bubble--staff {
   align-self: flex-end;
   background: #d9fdd3;
-  border-top-right-radius: 2px;
+  border-start-end-radius: 2px;
 }
 .mz-bubble__text {
   margin: 0;
@@ -338,7 +338,7 @@
 }
 .mz-bubble__time {
   position: absolute;
-  right: 0.5rem;
+  inset-inline-end: 0.5rem;
   bottom: 0.25rem;
   display: inline-flex;
   align-items: center;
@@ -390,7 +390,7 @@
 /* Debrief card */
 .mz-debrief {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   bottom: 2.5rem;
   width: 210px;
   padding: 1rem 1.1rem;
@@ -483,7 +483,7 @@
   text-align: center;
 }
 .mz-section__head--left {
-  text-align: left;
+  text-align: start;
   margin: 0;
 }
 .mz-section__head h2 {
@@ -568,7 +568,7 @@
 .mz-loop__n {
   position: absolute;
   top: 1.6rem;
-  right: 1.6rem;
+  inset-inline-end: 1.6rem;
   font-size: 0.8rem;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.35);
@@ -603,7 +603,7 @@
   width: 100%;
   display: flex;
   gap: 1rem;
-  text-align: left;
+  text-align: start;
   padding: 1.15rem 1.2rem;
   border-radius: 18px;
   border: 1px solid var(--mz-line);
@@ -672,7 +672,7 @@
   background: #d5dbd8;
 }
 .mz-setup__bar em {
-  margin-left: 0.6rem;
+  margin-inline-start: 0.6rem;
   font-style: normal;
   font-size: 0.75rem;
   color: var(--mz-muted);
@@ -839,7 +839,7 @@
   padding: 1.25rem 0;
   background: none;
   border: 0;
-  text-align: left;
+  text-align: start;
   font: inherit;
   font-size: 1.08rem;
   font-weight: 650;
@@ -932,7 +932,7 @@
   color: #fff;
 }
 .mz-toggle button span {
-  margin-left: 0.35rem;
+  margin-inline-start: 0.35rem;
   font-size: 0.75rem;
   color: var(--mz-green-700);
   background: var(--mz-mint);
@@ -941,6 +941,7 @@
 }
 .mz-price-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
 }
@@ -991,6 +992,7 @@
 }
 .mz-price-platform .mz-btn {
   width: 100%;
+  padding-inline: 1rem;
 }
 .mz-price-platform__note {
   margin: 1rem 0 0;
@@ -1061,7 +1063,7 @@
   font-size: 0.95rem;
 }
 .mz-bundle__price {
-  text-align: right;
+  text-align: end;
 }
 .mz-bundle__price strong {
   display: block;
@@ -1145,7 +1147,7 @@
   font-weight: 750;
 }
 .mz-total__sum {
-  text-align: right;
+  text-align: end;
 }
 .mz-total__sum span {
   display: block;
@@ -1215,7 +1217,7 @@ details.mz-faq__item summary svg {
   }
   .mz-bundle__price {
     grid-column: 2;
-    text-align: left;
+    text-align: start;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -1228,7 +1230,7 @@ details.mz-faq__item summary svg {
     flex-basis: 100%;
   }
   .mz-total__sum {
-    text-align: left;
+    text-align: start;
   }
 }
 
@@ -1297,7 +1299,7 @@ details.mz-faq__item summary svg {
 @media (min-width: 1200px) {
   .mz-debrief {
     display: block;
-    left: -1rem;
+    inset-inline-start: -1rem;
   }
 }
 

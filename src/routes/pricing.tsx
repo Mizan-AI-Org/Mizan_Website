@@ -4,6 +4,7 @@ import { ArrowRight, Check, Minus, Plus } from 'lucide-react';
 import { Navigation } from '../components/Navigation';
 import { Footer } from '../components/Footer';
 import { faqJsonLd } from '../lib/seo';
+import { num, useT } from '../i18n';
 import { APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 
 /* Prices mirror the app's billing defaults (MAD, excluding VAT). Yearly = 10 months. */
@@ -11,103 +12,16 @@ const PLATFORM = 490;
 const EXTRA_LOCATION = 290;
 const VAT = 0.2;
 
-type Bundle = {
-  key: 'workforce' | 'execution' | 'business';
-  name: string;
-  price: number;
-  separately: number;
-  pitch: string;
-  modules: { name: string; text: string }[];
-};
-
-const BUNDLES: Bundle[] = [
-  {
-    key: 'workforce',
-    name: 'Workforce',
-    price: 590,
-    separately: 760,
-    pitch: 'Know who is working, where and when.',
-    modules: [
-      { name: 'Geolocation clock-in', text: 'Clock in on WhatsApp with live location and a selfie' },
-      { name: 'Attendance & timesheets', text: 'Lateness alerts, daily and monthly recaps' },
-      { name: 'Scheduling & shifts', text: 'Rotas, swaps and cover, sent to each person' },
-      { name: 'HR & staff files', text: 'Absences, time off, payslips and certificates' },
-    ],
-  },
-  {
-    key: 'execution',
-    name: 'Execution',
-    price: 490,
-    separately: 670,
-    pitch: 'Make sure the work actually gets done.',
-    modules: [
-      { name: 'Processes & checklists', text: 'Opening, closing and quality, step by step with photo proof' },
-      { name: 'Accountability', text: 'Proof of work, "I can\'t" with a reason, escalation, scorecards' },
-      { name: 'Staff incident reporting', text: 'Report by voice, photo or text; routed to the right owner' },
-    ],
-  },
-  {
-    key: 'business',
-    name: 'Business',
-    price: 790,
-    separately: 1060,
-    pitch: 'Run the numbers behind the service.',
-    modules: [
-      { name: 'Sales & POS', text: 'Daily sales and forecasts' },
-      { name: 'Reservations & orders', text: 'Bookings and customer orders in one list' },
-      { name: 'Procurement & stock', text: 'Buy lists, suppliers, stock counts and costs' },
-      { name: 'Finance', text: 'Invoices by category and a real P&L' },
-    ],
-  },
-];
-
-const PLATFORM_INCLUDES = [
-  'Miya, your AI operations manager, on WhatsApp and the web',
-  'Tasks, projects, live operations and approvals',
-  'Unlimited staff and one location',
-  'English, French and Arabic',
-  'Dashboard, reports and a daily debrief',
-];
-
-const PRICING_FAQS = [
-  {
-    question: 'How does the free trial work?',
-    answer:
-      'Every new account gets 14 days with the modules you choose. You can change modules during the trial. Your first invoice only covers what you keep after the trial ends.',
-  },
-  {
-    question: 'Do you charge per employee?',
-    answer:
-      'No. Staff are unlimited on every plan. You pay for the platform, the modules you switch on and any extra locations.',
-  },
-  {
-    question: 'Can I add or remove modules later?',
-    answer:
-      'Yes, at any time from Settings or by asking Miya. A module added mid-month is charged for the days left. A module you remove stays on until the end of the period you paid for.',
-  },
-  {
-    question: 'How do I pay?',
-    answer:
-      'We send a monthly or yearly invoice in MAD, payable by bank transfer. Prices on this page exclude VAT (20%), which is added on the invoice.',
-  },
-  {
-    question: 'Is there a discount for paying yearly?',
-    answer: 'Yes. Paying yearly costs 10 months instead of 12, so two months are free.',
-  },
-  {
-    question: 'We have many locations. Do you offer custom pricing?',
-    answer:
-      'Each extra location is 290 MAD a month. For groups and franchises with many sites, contact us for volume pricing and a guided rollout.',
-  },
-];
-
-function mad(n: number) {
-  return new Intl.NumberFormat('en-US').format(Math.round(n));
-}
+const BUNDLES = [
+  { key: 'workforce', price: 590, separately: 760 },
+  { key: 'execution', price: 490, separately: 670 },
+  { key: 'business', price: 790, separately: 1060 },
+] as const;
 
 export default function Pricing() {
+  const { pricing: t, common } = useT();
   const [yearly, setYearly] = useState(false);
-  const [chosen, setChosen] = useState<Record<Bundle['key'], boolean>>({
+  const [chosen, setChosen] = useState<Record<(typeof BUNDLES)[number]['key'], boolean>>({
     workforce: true,
     execution: true,
     business: false,
@@ -120,14 +34,14 @@ export default function Pricing() {
   }, [chosen, locations]);
 
   const shown = yearly ? monthly * 10 : monthly;
-  const per = yearly ? '/ year' : '/ month';
+  const per = yearly ? common.perYear : common.perMonth;
 
   return (
     <div className="mz-page">
       <Navigation />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(PRICING_FAQS)) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(t.faq.list)) }}
       />
       <main id="main-content">
         <header className="mz-pagehead hx-hero hx-pagehero mz-pagehead--dark">
@@ -135,23 +49,20 @@ export default function Pricing() {
           <div className="hx-hero__grid-bg" aria-hidden />
           <div className="container-custom">
             <p className="mz-eyebrow mz-eyebrow--dark">
-              <span className="mz-dot" aria-hidden /> Pricing
+              <span className="mz-dot" aria-hidden /> {t.eyebrow}
             </p>
             <h1 className="hx-pagehero__title">
-              One platform. Unlimited staff. <span className="hx-accent">Only what you run.</span>
+              {t.title} <span className="hx-accent">{t.titleAccent}</span>
             </h1>
-            <p>
-              Start with Miya and the platform, then add what your business needs. 14 days free,
-              no card required.
-            </p>
-            <div className="mz-toggle" role="group" aria-label="Billing period">
+            <p>{t.lede}</p>
+            <div className="mz-toggle" role="group" aria-label={t.period}>
               <button
                 type="button"
                 className={!yearly ? 'is-active' : ''}
                 aria-pressed={!yearly}
                 onClick={() => setYearly(false)}
               >
-                Monthly
+                {t.monthly}
               </button>
               <button
                 type="button"
@@ -159,7 +70,7 @@ export default function Pricing() {
                 aria-pressed={yearly}
                 onClick={() => setYearly(true)}
               >
-                Yearly <span>2 months free</span>
+                {t.yearly} <span>{t.free2}</span>
               </button>
             </div>
           </div>
@@ -172,21 +83,21 @@ export default function Pricing() {
               animate={{ opacity: 1, y: 0 }}
               className="mz-price-platform"
             >
-              <p className="mz-price-platform__label">Mizan platform · always included</p>
+              <p className="mz-price-platform__label">{t.platform}</p>
               <p className="mz-price-platform__price">
-                <strong>{mad(yearly ? PLATFORM * 10 : PLATFORM)}</strong> MAD <span>{per}</span>
+                <strong>{num(yearly ? PLATFORM * 10 : PLATFORM)}</strong> {common.currency} <span>{per}</span>
               </p>
               <ul>
-                {PLATFORM_INCLUDES.map((item) => (
+                {t.includes.map((item) => (
                   <li key={item}>
                     <Check size={16} aria-hidden /> {item}
                   </li>
                 ))}
               </ul>
               <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary">
-                Start free for 14 days <ArrowRight size={18} aria-hidden />
+                {common.startFree14} <ArrowRight size={18} aria-hidden />
               </a>
-              <p className="mz-price-platform__note">Prices exclude VAT. Extra locations {EXTRA_LOCATION} MAD / month each.</p>
+              <p className="mz-price-platform__note">{t.note(EXTRA_LOCATION)}</p>
             </motion.div>
 
             <div className="mz-bundles">
@@ -208,17 +119,17 @@ export default function Pricing() {
                       <Check size={14} />
                     </span>
                     <div>
-                      <h2>{b.name}</h2>
-                      <p>{b.pitch}</p>
+                      <h2>{t.bundles[b.key].name}</h2>
+                      <p>{t.bundles[b.key].pitch}</p>
                     </div>
                     <div className="mz-bundle__price">
-                      <strong>+{mad(yearly ? b.price * 10 : b.price)}</strong>
-                      <span>MAD {per}</span>
-                      <em>{mad(yearly ? b.separately * 10 : b.separately)} if bought separately</em>
+                      <strong dir="ltr">+{num(yearly ? b.price * 10 : b.price)}</strong>
+                      <span>{common.currency} {per}</span>
+                      <em>{t.separately(num(yearly ? b.separately * 10 : b.separately))}</em>
                     </div>
                   </div>
                   <ul>
-                    {b.modules.map((m) => (
+                    {t.bundles[b.key].modules.map((m) => (
                       <li key={m.name}>
                         <strong>{m.name}</strong>
                         <span>{m.text}</span>
@@ -230,11 +141,11 @@ export default function Pricing() {
 
               <div className="mz-total">
                 <div className="mz-total__locations">
-                  <span>Locations</span>
+                  <span>{t.locations}</span>
                   <div className="mz-stepper">
                     <button
                       type="button"
-                      aria-label="Fewer locations"
+                      aria-label={t.fewer}
                       onClick={() => setLocations((n) => Math.max(1, n - 1))}
                     >
                       <Minus size={16} aria-hidden />
@@ -242,7 +153,7 @@ export default function Pricing() {
                     <output aria-live="polite">{locations}</output>
                     <button
                       type="button"
-                      aria-label="More locations"
+                      aria-label={t.more}
                       onClick={() => setLocations((n) => Math.min(50, n + 1))}
                     >
                       <Plus size={16} aria-hidden />
@@ -250,19 +161,16 @@ export default function Pricing() {
                   </div>
                 </div>
                 <div className="mz-total__sum">
-                  <span>Your estimate</span>
+                  <span>{t.estimate}</span>
                   <strong>
-                    {mad(shown)} <small>MAD {per}</small>
+                    {num(shown)} <small>{common.currency} {per}</small>
                   </strong>
                   <em>
-                    {mad(shown * (1 + VAT))} MAD including 20% VAT · unlimited staff
+                    {t.vat(num(shown * (1 + VAT)))}
                   </em>
                 </div>
               </div>
-              <p className="mz-price-hint">
-                Need just one module, not the whole bundle? Pick single modules from 190 MAD / month
-                during setup.
-              </p>
+              <p className="mz-price-hint">{t.hint}</p>
             </div>
           </div>
         </section>
@@ -270,18 +178,18 @@ export default function Pricing() {
         <section className="mz-section mz-section--sand">
           <div className="container-custom mz-faq-wrap">
             <div className="mz-section__head mz-section__head--left">
-              <p className="mz-eyebrow">Billing questions</p>
-              <h2>Straight answers</h2>
+              <p className="mz-eyebrow">{t.faq.eyebrow}</p>
+              <h2>{t.faq.title}</h2>
               <p>
-                Running a group?{' '}
+                {t.faq.before}{' '}
                 <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-inline-link">
-                  Book a call
+                  {t.faq.link}
                 </a>{' '}
-                and we'll plan the rollout with you.
+                {t.faq.after}
               </p>
             </div>
             <div className="mz-faq">
-              {PRICING_FAQS.map((f) => (
+              {t.faq.list.map((f) => (
                 <details key={f.question} className="mz-faq__item">
                   <summary className="mz-faq__q">
                     <span>{f.question}</span>
@@ -298,14 +206,14 @@ export default function Pricing() {
 
         <section className="mz-cta">
           <div className="container-custom mz-cta__inner">
-            <h2>Try everything free for 14 days.</h2>
-            <p>Set up in under 3 minutes. Keep only what earns its place.</p>
+            <h2>{t.cta.title}</h2>
+            <p>{t.cta.text}</p>
             <div className="mz-hero__ctas mz-hero__ctas--center">
               <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary">
-                Start free <ArrowRight size={18} aria-hidden />
+                {common.startFree} <ArrowRight size={18} aria-hidden />
               </a>
               <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--ghost">
-                Book a demo
+                {common.bookDemo}
               </a>
             </div>
           </div>

@@ -1,46 +1,42 @@
 import { useState } from 'react';
-
-const REQUESTS = [
-  { id: 'swap', who: 'Nadia', what: 'Swap Friday evening with Salma', why: 'Salma has already agreed' },
-  { id: 'leave', who: 'Karim', what: '2 days off, Monday and Tuesday', why: '11 days left this year' },
-  { id: 'advance', who: 'Omar', what: 'Salary advance of 800 MAD', why: 'First request this year' },
-  { id: 'buy', who: 'Youssef', what: 'Buy a freezer fan, 420 MAD', why: 'For the kitchen freezer repair' },
-];
+import { locale, useT } from '../../i18n';
 
 /** Four real request types, answered in one tap each. */
 export function ApprovalsDemo() {
-  const [answers, setAnswers] = useState<Record<string, 'Approved' | 'Declined'>>({});
-  const left = REQUESTS.length - Object.keys(answers).length;
+  const t = useT().approvals;
+  const [answers, setAnswers] = useState<Record<string, 'yes' | 'no'>>({});
+  const left = t.list.length - Object.keys(answers).length;
   return (
     <div className="appr">
       <div className="appr__top">
         <h3 aria-live="polite">
-          {left ? `${left} ${left === 1 ? 'request' : 'requests'} waiting for you` : 'All answered. Back to service.'}
+          {left ? t.waiting(left) : t.done}
         </h3>
-        {left < REQUESTS.length && (
+        {left < t.list.length && (
           <button type="button" onClick={() => setAnswers({})}>
-            Start again
+            {t.again}
           </button>
         )}
       </div>
       <ul>
-        {REQUESTS.map((r) => {
-          const a = answers[r.id];
+        {t.list.map((r) => {
+          const a = answers[r.who];
           return (
-            <li key={r.id} data-answer={a}>
+            <li key={r.who} data-answer={a}>
               <div>
                 <strong>
-                  {r.who}: {r.what}
+                  {r.who}{locale === 'fr' ? '\u00a0: ' : ': '}
+                  {r.what}
                 </strong>
-                <span>{a ? `${a}. ${r.who} gets the answer on WhatsApp.` : r.why}</span>
+                <span>{a ? t.after(a === 'yes', r.who) : r.why}</span>
               </div>
               {!a && (
                 <div className="appr__btns">
-                  <button type="button" onClick={() => setAnswers((x) => ({ ...x, [r.id]: 'Approved' }))}>
-                    Approve
+                  <button type="button" onClick={() => setAnswers((x) => ({ ...x, [r.who]: 'yes' }))}>
+                    {t.approve}
                   </button>
-                  <button type="button" onClick={() => setAnswers((x) => ({ ...x, [r.id]: 'Declined' }))}>
-                    Decline
+                  <button type="button" onClick={() => setAnswers((x) => ({ ...x, [r.who]: 'no' }))}>
+                    {t.decline}
                   </button>
                 </div>
               )}

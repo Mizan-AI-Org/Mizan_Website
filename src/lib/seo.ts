@@ -1,3 +1,6 @@
+import type { Dict } from '../i18n/en';
+import type { AppPage } from './routing';
+
 /** The site's one public host: heymizan.ai redirects here, so every canonical URL uses it. */
 export const SITE_URL = 'https://www.heymizan.ai';
 export const SITE_NAME = 'Mizan AI';
@@ -7,95 +10,27 @@ export const TWITTER_HANDLE = '@heymizan';
 export type PageSeo = {
   title: string;
   description: string;
+  /** English path, without a language prefix. */
   path: string;
   image?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
-  keywords?: string[];
 };
 
-export const defaultSeo: PageSeo = {
-  title: 'Mizan AI | Run Your Entire Business on WhatsApp · Morocco',
-  description:
-    'Mizan AI is the AI operations manager for restaurants, cafés and hotels in Morocco. Run tasks, shifts, clock-in, stock and HR on WhatsApp. Live in 3 minutes.',
-  path: '/',
-  keywords: [
-    'Mizan AI',
-    'heymizan',
-    'Miya AI',
-    'restaurant operations software',
-    'WhatsApp staff management',
-    'hospitality operations platform',
-    'restaurant checklists app',
-    'staff scheduling WhatsApp',
-    'geolocation clock-in',
-    'restaurant software Morocco',
-    'logiciel restaurant Maroc',
-    'gestion du personnel WhatsApp',
-    'AI operations manager Morocco',
-    'hotel operations software Morocco',
-  ],
-};
+export const CASE_STUDY_NAMES = {
+  barometre: 'Barometre',
+  'coastal-kitchen': 'Coastal Kitchen',
+  'ima-restaurant': 'Ima Restaurant',
+} as const;
+export type CaseStudyId = keyof typeof CASE_STUDY_NAMES;
 
-export const pageSeo: Record<string, PageSeo> = {
-  home: defaultSeo,
-  features: {
-    title: 'Features | Mizan AI: Tasks, Checklists, Scheduling & Clock-in on WhatsApp',
-    description:
-      'Try Mizan AI: tasks with photo proof, clock-in by location, voice-note incidents, stock orders, daily profit and team requests, all run on WhatsApp by Miya.',
-    path: '/features',
-    keywords: [
-      'restaurant task management',
-      'WhatsApp checklists',
-      'staff scheduling software',
-      'geolocation clock-in',
-      'restaurant procurement',
-    ],
-  },
-  pricing: {
-    title: 'Pricing | Mizan AI from 490 MAD/month, unlimited staff',
-    description:
-      'Mizan AI pricing: 490 MAD a month for the platform with Miya, unlimited staff and one location. Add only the modules you run. Every account starts with a 14-day free trial.',
-    path: '/pricing',
-    keywords: [
-      'Mizan AI pricing',
-      'restaurant software price Morocco',
-      'staff management software cost',
-      'WhatsApp operations pricing',
-    ],
-  },
-  'case-studies': {
-    title: 'Case Studies | Restaurants running on Mizan AI',
-    description:
-      'How restaurants in Marrakech, Casablanca and Benguerir replaced group chats and spreadsheets with Mizan AI: shifts, checklists and follow-ups run on WhatsApp.',
-    path: '/case-studies',
-    keywords: ['Mizan AI case studies', 'restaurant operations results', 'WhatsApp scheduling results'],
-  },
-  contact: {
-    title: 'Contact & Book a Demo | Mizan AI',
-    description:
-      'Talk to the Mizan AI team in Marrakech about a demo or a rollout across your locations. Email sales@heymizan.ai or message us on WhatsApp.',
-    path: '/contact',
-    keywords: ['contact Mizan AI', 'book demo', 'heymizan sales'],
-  },
-  blog: {
-    title: 'Blog | Mizan AI',
-    description: 'Notes on running restaurant and hospitality operations with Mizan AI. Coming soon.',
-    path: '/blog',
-    noindex: true,
-  },
-  privacy: {
-    title: 'Privacy Policy | Mizan AI',
-    description:
-      'How Mizan AI collects, uses and protects your business and personal data.',
-    path: '/privacy',
-  },
-  terms: {
-    title: 'Terms of Service | Mizan AI',
-    description: 'The terms that govern your use of Mizan AI and related services.',
-    path: '/terms',
-  },
-};
+/** Title and description of a page, in the language of the texts passed in. */
+export function seoFor(t: Dict, page: AppPage, subpath = ''): PageSeo {
+  if (page === 'case-studies' && subpath in CASE_STUDY_NAMES) {
+    return { ...t.seo.story(CASE_STUDY_NAMES[subpath as CaseStudyId]), path: `/case-studies/${subpath}`, type: 'article' };
+  }
+  return { ...t.seo[page], path: page === 'home' ? '/' : `/${page}`, noindex: page === 'blog' };
+}
 
 export function absoluteUrl(path: string) {
   if (path.startsWith('http')) return path;
@@ -139,7 +74,7 @@ export function organizationJsonLd() {
   };
 }
 
-export function softwareApplicationJsonLd() {
+export function softwareApplicationJsonLd(t: Dict) {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -148,7 +83,7 @@ export function softwareApplicationJsonLd() {
     applicationSubCategory: 'Restaurant and hospitality operations',
     operatingSystem: 'Web, WhatsApp',
     url: `${SITE_URL}/`,
-    description: defaultSeo.description,
+    description: t.seo.home.description,
     inLanguage: ['en', 'fr', 'ar'],
     offers: {
       '@type': 'Offer',
@@ -164,14 +99,14 @@ export function softwareApplicationJsonLd() {
   };
 }
 
-export function websiteJsonLd() {
+export function websiteJsonLd(t: Dict) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_NAME,
     alternateName: 'heymizan',
     url: `${SITE_URL}/`,
-    description: defaultSeo.description,
+    description: t.seo.home.description,
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,

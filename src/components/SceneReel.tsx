@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useT, type Dict } from '../i18n';
 import { CheckCheck, Mic, Camera, MapPin, CheckCircle2, Play } from 'lucide-react';
 
 type Bubble =
@@ -7,102 +8,42 @@ type Bubble =
   | { from: 'staff'; kind: 'voice'; length: string }
   | { from: 'staff'; kind: 'location'; caption: string };
 
-type Scene = {
-  id: string;
-  time: string;
-  role: string;
-  place: string;
-  bubbles: [Bubble, Bubble];
-  outcome: string;
-  /** Horizontal focal point, so the person stays in frame when the stage is cropped on phones. */
-  focus: string;
-};
+type SceneId = keyof Dict['scenes']['list'];
+/** `focus` is the horizontal focal point, so the person stays in frame when cropped on phones. */
+type Scene = { id: SceneId; focus: string; time: string; kind: 'text' | 'photo' | 'voice' | 'location'; miyaFirst?: boolean };
 
 /** A day with Mizan, from opening to the manager's last approval. Illustrative scenes. */
 const SCENES: Scene[] = [
-  {
-    id: 'opening',
-    focus: '64%',
-    time: '07:58',
-    role: 'Waiter',
-    place: 'Opening the café',
-    bubbles: [
-      { from: 'staff', kind: 'location', caption: 'Live location · on site' },
-      { from: 'miya', text: 'Good morning Omar ☀️ Clocked in at 07:58. First up: set the terrace, 12 tables.' },
-    ],
-    outcome: 'Clocked in on time · verified on site',
-  },
-  {
-    id: 'kitchen',
-    focus: '38%',
-    time: '08:41',
-    role: 'Chef',
-    place: 'Morning kitchen checks',
-    bubbles: [
-      { from: 'staff', kind: 'photo', caption: 'Fridge 2 · 3°C' },
-      { from: 'miya', text: '✅ Logged at 08:41 with your photo. Temperature checks are done.' },
-    ],
-    outcome: 'Fridge check done, with proof',
-  },
-  {
-    id: 'frontdesk',
-    focus: '50%',
-    time: '11:20',
-    role: 'Receptionist',
-    place: 'Hotel front desk',
-    bubbles: [
-      { from: 'staff', text: 'Room 204 says the AC is not working' },
-      { from: 'miya', text: '🔧 Youssef (maintenance) is on it, there in 15 min. I’ll tell you when it’s fixed.' },
-    ],
-    outcome: 'Ticket routed to maintenance · 15 min',
-  },
-  {
-    id: 'housekeeping',
-    focus: '62%',
-    time: '13:05',
-    role: 'Housekeeper',
-    place: 'Turning a room',
-    bubbles: [
-      { from: 'staff', kind: 'photo', caption: 'Room 112 ready' },
-      { from: 'miya', text: '✅ Checklist 6/6 with photo. Front desk can check the guest in.' },
-    ],
-    outcome: 'Room 112 released to the front desk',
-  },
-  {
-    id: 'bar',
-    focus: '42%',
-    time: '19:30',
-    role: 'Bartender',
-    place: 'Evening service',
-    bubbles: [
-      { from: 'staff', kind: 'voice', length: '0:06' },
-      { from: 'miya', text: 'Coffee liqueur is running low. I drafted a reorder for your manager to approve.' },
-    ],
-    outcome: 'Purchase order drafted from a voice note',
-  },
-  {
-    id: 'manager',
-    focus: '58%',
-    time: '21:10',
-    role: 'Manager',
-    place: 'Closing the day',
-    bubbles: [
-      { from: 'miya', text: '3 things need you: 1 reorder and 2 leave requests.', buttons: ['Approve all'] },
-      { from: 'staff', text: 'Approve all 👍' },
-    ],
-    outcome: '3 approvals done from the terrace',
-  },
+  { id: 'opening', focus: '64%', time: '07:58', kind: 'location' },
+  { id: 'kitchen', focus: '38%', time: '08:41', kind: 'photo' },
+  { id: 'frontdesk', focus: '50%', time: '11:20', kind: 'text' },
+  { id: 'housekeeping', focus: '62%', time: '13:05', kind: 'photo' },
+  { id: 'bar', focus: '42%', time: '19:30', kind: 'voice' },
+  { id: 'manager', focus: '58%', time: '21:10', kind: 'text', miyaFirst: true },
 ];
+
+/** The two messages of a scene, in the order they were sent. */
+function bubbles(s: Scene, t: Dict['scenes']['list'][SceneId]): Bubble[] {
+  const staff: Bubble =
+    s.kind === 'text'
+      ? { from: 'staff', text: t.staff }
+      : s.kind === 'voice'
+        ? { from: 'staff', kind: 'voice', length: t.staff }
+        : { from: 'staff', kind: s.kind, caption: t.staff };
+  const miya: Bubble = { from: 'miya', text: t.miya, buttons: t.button ? [t.button] : undefined };
+  return s.miyaFirst ? [miya, staff] : [staff, miya];
+}
 
 /** Bar timing; scenes actually advance when their clip ends (with a fallback if it can't play). */
 const SCENE_MS = 4900;
 const FALLBACK_MS = 7000;
 
 function BubbleView({ b }: { b: Bubble }) {
+  const miya = useT().loop.names.miya;
   const mine = b.from === 'staff';
   return (
     <div className={`sr-bubble ${mine ? 'sr-bubble--out' : 'sr-bubble--in'}`}>
-      {!mine && <span className="sr-bubble__who">Miya</span>}
+      {!mine && <span className="sr-bubble__who">{miya}</span>}
       {'kind' in b && b.kind === 'photo' && (
         <span className="sr-bubble__media">
           <Camera size={14} /> {b.caption}
@@ -189,6 +130,10 @@ export function SceneReel() {
 
   const pick = useCallback((i: number) => setActive(i), []);
   const s = SCENES[active];
+  const t = useT().scenes;
+  const miya = useT().loop.names.miya;
+  const words = t.list[s.id];
+  const [first, second] = bubbles(s, words);
 
   return (
     <div className={`sr${reduce ? ' sr--still' : ''}${inView ? ' is-playing' : ''}`} ref={rootRef}>
@@ -217,35 +162,35 @@ export function SceneReel() {
 
         <div className="sr-caption" key={`cap-${s.id}-${inView}`}>
           <span className="sr-caption__time">{s.time}</span>
-          <strong>{s.role}</strong>
-          <span>{s.place}</span>
+          <strong>{words.role}</strong>
+          <span>{words.place}</span>
         </div>
 
-        <span className="sr-note">Illustrative scenes</span>
+        <span className="sr-note">{t.note}</span>
       </div>
       <div className="sr-panel">
         <div className="sr-chat" key={`chat-${s.id}-${inView}`} aria-live="polite">
           <div className="sr-chat__head">
             <img src="/logo-96.png" alt="" width={22} height={22} />
             <span>
-              Miya <em>on WhatsApp</em>
+              {miya} <em>{t.on}</em>
             </span>
           </div>
           <div className="sr-chat__body">
-            <BubbleView b={s.bubbles[0]} />
-            <BubbleView b={s.bubbles[1]} />
+            <BubbleView b={first} />
+            <BubbleView b={second} />
           </div>
         </div>
 
         <div className="sr-outcome" key={`out-${s.id}-${inView}`}>
           <CheckCircle2 size={15} />
-          <span>{s.outcome}</span>
+          <span>{words.outcome}</span>
         </div>
 
       </div>
       </div>
 
-      <div className="sr-tabs" role="tablist" aria-label="Scenes from a day with Mizan">
+      <div className="sr-tabs" role="tablist" aria-label={t.tabs}>
         {SCENES.map((sc, i) => (
           <button
             key={sc.id}
@@ -263,7 +208,7 @@ export function SceneReel() {
             </span>
             <span className="sr-tab__text">
               <em>{sc.time}</em>
-              {sc.role}
+              {t.list[sc.id].role}
             </span>
           </button>
         ))}

@@ -1,97 +1,116 @@
+import type { Dict } from '../i18n/en';
+import { withLocale, type Locale } from '../i18n/locales';
+import { CASE_STUDY_NAMES, type CaseStudyId } from './seo';
+
 /**
  * Plain HTML for each public route, written into <div id="root"> at build time.
  * Crawlers, AI assistants and link previews that do not run JavaScript read this;
- * React replaces it as soon as the app mounts. Keep it in step with the pages.
+ * React replaces it as soon as the app mounts. It is built from the same texts as the pages.
  */
 type Block = { h2: string; p?: string; items?: string[] };
-export type PageContent = { h1: string; lede: string; blocks: Block[] };
+type PageContent = { h1: string; lede: string; blocks: Block[] };
 
-const NAV = `<nav aria-label="Site"><a href="/">Home</a> · <a href="/features">Features</a> · <a href="/pricing">Pricing</a> · <a href="/case-studies">Customers</a> · <a href="/contact">Contact</a> · <a href="https://app.heymizan.ai/auth">Start free</a></nav>`;
-
-export const PRERENDER: Record<string, PageContent> = {
-  '/': {
-    h1: 'Run your entire business on WhatsApp.',
-    lede: 'Mizan AI is the AI operations platform for restaurants, cafés and hotels in Morocco. Miya, your AI operations manager, assigns the work, chases it on WhatsApp and proves it got done. Your team just uses WhatsApp; you get one dashboard. Live in under 3 minutes, in English, French and Arabic.',
-    blocks: [
-      {
-        h2: 'Mizan in action: every role, every shift',
-        items: [
-          'Waiter: clocks in on site from WhatsApp and gets the first task',
-          'Chef: sends a fridge photo, Miya logs the temperature check with proof',
-          'Receptionist: reports a broken AC, Miya routes it to maintenance',
-          'Housekeeper: closes the room checklist with a photo, the front desk is told',
-          'Bartender: a voice note about low stock becomes a drafted reorder',
-          'Manager: approves everything waiting in one tap',
-        ],
-      },
-      { h2: 'Your team talks. Miya routes it.', p: 'Voice notes, French, Arabic, English: every message lands with the right person and the right system, from inventory and maintenance to HR and time off.' },
-      {
-        h2: 'What Miya does',
-        items: [
-          'AI operations assistant on WhatsApp and the web',
-          'Tasks and checklists closed with photo proof',
-          'Geolocation clock-in with a live selfie',
-          'Escalation of anything late or blocked to the right manager',
-          'Daily scorecards and reports for managers',
-        ],
-      },
-      { h2: 'Results from pilot restaurants', items: ['1.5 hours a day of manager follow-up automated', '2× faster incident response', '€800+ saved per month', 'Set up in under 3 minutes'] },
-      { h2: 'Pricing', p: 'From 490 MAD a month with unlimited staff. Add only the modules you run. 14-day free trial, no card required.' },
-    ],
-  },
-  '/features': {
-    h1: 'Send Miya a message. See the work get done.',
-    lede: 'Tasks, shifts, clock-in, incidents, stock, finance and HR for restaurants, cafés and hotels, all run from WhatsApp. Your staff use WhatsApp; you use WhatsApp or the web.',
-    blocks: [
-      { h2: 'Tasks: every task ends with an answer', p: 'Miya sends the task on WhatsApp and staff close it with a photo. If someone can’t do it, you get the reason. If nobody answers, Miya reminds them and then escalates.' },
-      { h2: 'Clock-in and shifts: nobody clocks in from the bus', p: 'Staff clock in with live location and a selfie, only inside the circle you set around your venue. Weekly schedules go out on WhatsApp, late arrivals reach the manager, and overtime is worked out at Moroccan rates.' },
-      { h2: 'Incidents: a voice note becomes a ticket', p: 'Report a problem by voice in Darija, French, Arabic or English. Miya writes the ticket, sets the priority and sends it to the right person.' },
-      { h2: 'Stock: count the shelf, the order writes itself', p: 'Stock counts on WhatsApp, low items drafted into orders by supplier, and nothing bought until you approve it.' },
-      { h2: 'Finance: where do 100 dirhams go?', p: 'Profit and loss from your sales, supplier invoices and clocked hours, with food cost and labour cost.' },
-      { h2: 'Team: answer your team in one tap', p: 'Shift swaps, time off, salary advances and purchases approved on WhatsApp.' },
-      { h2: 'Everything in Mizan', items: ['Recurring tasks and step-by-step checklists', 'Reservations and customer orders', 'Announcements', 'Staff files and documents', 'Waste tracking and transfers between branches', 'Supplier invoices read from a photo', 'Approval chains', 'Signatures on WhatsApp', 'Scorecards', 'Several locations'] },
-    ],
-  },
-  '/pricing': {
-    h1: 'One platform. Unlimited staff. Only what you run.',
-    lede: 'The Mizan platform with Miya is 490 MAD a month, with unlimited staff and one location. Add the modules you need. Every account starts with a 14-day free trial, no card required.',
-    blocks: [
-      { h2: 'Always included', items: ['Miya, your AI operations manager, on WhatsApp and the web', 'Tasks, projects, live operations and approvals', 'Unlimited staff and one location'] },
-      { h2: 'Modules', items: ['Workforce: geolocation clock-in, scheduling, attendance and HR files', 'Execution: processes, checklists and incidents', 'Procurement & stock', 'Sales & finance'] },
-      { h2: 'Yearly billing', p: 'Pay yearly and get two months free.' },
-    ],
-  },
-  '/case-studies': {
-    h1: 'Operators who stopped chasing their team.',
-    lede: 'Restaurants and hospitality teams across Morocco run their shifts, checklists and follow-up on WhatsApp with Mizan AI.',
-    blocks: [
-      { h2: 'Barometre, Marrakech', p: 'Replaced spreadsheet chaos and scattered chats with one WhatsApp-connected execution hub. Scheduling went from hours to minutes.' },
-      { h2: 'Coastal Kitchen, Casablanca', p: 'Shifts, checklists and team follow-up moved to WhatsApp, with ownership visible in one place.' },
-      { h2: 'Ima Restaurant, Benguerir', p: 'Found a return on investment in the first month with less admin and fewer no-shows.' },
-    ],
-  },
-  '/contact': {
-    h1: "Let's talk about your business.",
-    lede: 'A demo, a rollout across your locations, or a question about Miya. We reply within one business day, usually much sooner.',
-    blocks: [
-      { h2: 'Contact', items: ['Email: sales@heymizan.ai', 'Phone and WhatsApp: +212 784476751 (Mon–Fri, 9:00–18:00 Morocco time)', 'Office: Marrakech, Morocco'] },
-      { h2: 'Why choose Mizan?', items: ['14-day free trial, no card required', 'Set up in under 3 minutes', 'Unlimited staff on every plan', 'Monthly billing, cancel any time'] },
-    ],
-  },
+const pair = (x: { title: string; text: string }) => `${x.title}: ${x.text}`;
+const qa = (list: { question: string; answer: string }[]): Block[] => list.map((f) => ({ h2: f.question, p: f.answer }));
+const story = (t: Dict, id: CaseStudyId): Block => {
+  const s = t.customers.stories[id];
+  return { h2: s.title, items: [...s.paragraphs, `${s.quote} (${s.homeRole})`] };
 };
+
+function content(t: Dict, path: string): PageContent | null {
+  const { home, features, pricing, customers, contact } = t;
+  switch (path) {
+    case '/':
+      return {
+        h1: `${home.title} ${home.titleAccent}`,
+        lede: `${t.seo.home.description} ${home.lede}`,
+        blocks: [
+          { h2: home.action.title, p: home.action.text },
+          { h2: t.scenes.tabs, items: Object.values(t.scenes.list).map((s) => `${s.role}, ${s.place}: ${s.outcome}`) },
+          { h2: home.routing.title, p: home.routing.text },
+          { h2: home.values.title, items: home.values.list.map(pair) },
+          { h2: home.loop.title, items: home.loop.list.map(pair) },
+          { h2: home.setup.title, items: home.setup.steps.map((s) => `${s.t}: ${s.d}`) },
+          { h2: `${home.price.from} ${home.price.amount} ${home.price.after} ${home.price.line2}`, p: home.price.text },
+          ...qa(home.faq.list),
+        ],
+      };
+    case '/features':
+      return {
+        h1: features.title,
+        lede: features.lede,
+        blocks: [
+          ...(['tasks', 'shifts', 'incidents', 'stock', 'finance', 'team'] as const).map((k) => ({
+            h2: features[k].title,
+            p: features[k].text,
+          })),
+          ...features.all.groups.map((g) => ({ h2: g.group, items: g.items })),
+        ],
+      };
+    case '/pricing':
+      return {
+        h1: `${pricing.title} ${pricing.titleAccent}`,
+        lede: pricing.lede,
+        blocks: [
+          { h2: `${pricing.platform}: 490 ${t.common.currency} ${t.common.perMonth}`, items: pricing.includes },
+          ...Object.values(pricing.bundles).map((b) => ({ h2: b.name, items: b.modules.map((m) => `${m.name}: ${m.text}`) })),
+          ...qa(pricing.faq.list),
+        ],
+      };
+    case '/case-studies':
+      return {
+        h1: `${customers.title} ${customers.titleAccent}`,
+        lede: customers.lede,
+        blocks: (Object.keys(CASE_STUDY_NAMES) as CaseStudyId[]).map((id) => ({
+          h2: customers.stories[id].title,
+          p: customers.stories[id].summary,
+        })),
+      };
+    case '/contact':
+      return {
+        h1: `${contact.title} ${contact.titleAccent}`,
+        lede: contact.lede,
+        blocks: [
+          {
+            h2: contact.info.title,
+            items: [
+              `${contact.email}: sales@heymizan.ai`,
+              `${contact.info.phone}: +212 784476751 (${contact.info.hours})`,
+              `${contact.info.office}: ${contact.info.address}`,
+            ],
+          },
+          { h2: contact.why.title, items: contact.why.list },
+          ...qa(contact.faq.list),
+        ],
+      };
+  }
+  const id = path.replace('/case-studies/', '') as CaseStudyId;
+  if (!(id in CASE_STUDY_NAMES)) return null;
+  const s = customers.stories[id];
+  return { h1: s.title, lede: s.summary, blocks: [story(t, id)] };
+}
 
 function esc(s: string) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export function prerenderHtml(path: string): string | null {
-  const page = PRERENDER[path] ?? (path.startsWith('/case-studies/') ? PRERENDER['/case-studies'] : null);
+export function prerenderHtml(t: Dict, locale: Locale, path: string): string | null {
+  const page = content(t, path);
   if (!page) return null;
+  const link = (to: string, label: string) => `<a href="${withLocale(to, locale)}">${esc(label)}</a>`;
+  const nav = [
+    link('/', t.common.home),
+    link('/features', t.nav.features),
+    link('/pricing', t.nav.pricing),
+    link('/case-studies', t.nav.customers),
+    ...(Object.entries(CASE_STUDY_NAMES).map(([id, name]) => link(`/case-studies/${id}`, name))),
+    link('/contact', t.nav.contact),
+  ].join(' · ');
   const blocks = page.blocks
     .map((b) => {
       const body = b.items ? `<ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : `<p>${esc(b.p ?? '')}</p>`;
       return `<section><h2>${esc(b.h2)}</h2>${body}</section>`;
     })
     .join('');
-  return `<div class="mz-prerender">${NAV}<main><h1>${esc(page.h1)}</h1><p>${esc(page.lede)}</p>${blocks}<p><a href="https://app.heymizan.ai/auth">Start free for 14 days</a> · <a href="/contact">Book a demo</a></p></main></div>`;
+  return `<div class="mz-prerender"><nav aria-label="${esc(t.nav.label)}">${nav}</nav><main><h1>${esc(page.h1)}</h1><p>${esc(page.lede)}</p>${blocks}<p><a href="https://app.heymizan.ai/auth">${esc(t.common.startFree14)}</a></p></main></div>`;
 }

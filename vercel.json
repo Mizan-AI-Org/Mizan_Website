@@ -2,6 +2,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/fr/(.*)", "destination": "/fr" },
+    { "source": "/ar/(.*)", "destination": "/ar" },
     {
       "source": "/(.*)",
       "destination": "/index.html"

@@ -3,78 +3,111 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import fs from 'fs';
-import { SITE_URL, pageSeo, absoluteUrl, type PageSeo } from './src/lib/seo';
+import { SITE_URL, CASE_STUDY_NAMES, absoluteUrl, seoFor, type PageSeo } from './src/lib/seo';
 import { prerenderHtml } from './src/lib/prerender';
+import { missingTexts } from './src/i18n/check';
+import { ARABIC_FONT_URL, LOCALES, LOCALE_INFO, withLocale, type Locale } from './src/i18n/locales';
+import en, { type Dict } from './src/i18n/en';
+import fr from './src/i18n/fr';
+import ar from './src/i18n/ar';
+
+const TEXTS: Record<Locale, Dict> = { en, fr, ar };
 
 const SPLASH =
   '<div class="mz-splash" aria-hidden="true"><div class="mz-splash__mark"></div><div class="mz-splash__word">Mizan AI</div><div class="mz-splash__bar"><i></i></div></div>';
-
-/** Branded loader plus the page's crawlable text (visually hidden); React replaces both on mount. */
-function withBody(html: string, route: string) {
-  const body = prerenderHtml(route) ?? '';
-  return html.replace('<div id="root"></div>', `<div id="root">${SPLASH}${body}</div>`);
-}
-
-const CASE_STUDIES = ['barometre', 'coastal-kitchen', 'ima-restaurant'];
 
 function escapeAttr(value: string) {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }
 
+/** Every public page, in one language. */
+function pagesIn(t: Dict): PageSeo[] {
+  return [
+    ...(['home', 'features', 'pricing', 'case-studies', 'contact', 'blog', 'privacy', 'terms'] as const).map((p) => seoFor(t, p)),
+    ...Object.keys(CASE_STUDY_NAMES).map((id) => seoFor(t, 'case-studies', id)),
+  ];
+}
+
+/** The same page in all three languages, for hreflang tags and the sitemap. */
+const alternates = (p: string) =>
+  [...LOCALES, 'x-default' as const].map((l) => ({ l, url: absoluteUrl(withLocale(p, l === 'x-default' ? 'en' : l)) }));
+
 /**
- * After the build, write one HTML file per public route (dist/pricing.html, ...) with that
- * page's title, description, canonical and social tags. Vercel serves them via cleanUrls,
- * so crawlers and link previews see the right head before any JavaScript runs.
+ * After the build, write one HTML file per public route and language (dist/pricing.html,
+ * dist/fr/pricing.html, ...) with its own language, direction, title, description, canonical,
+ * social tags and readable text, plus the sitemap. Vercel serves them via cleanUrls, so
+ * crawlers and link previews see the right page before any JavaScript runs.
  */
 function routeHeads(): Plugin {
+  const textChunk: Partial<Record<Locale, string>> = {};
   return {
     name: 'mizan-route-heads',
     apply: 'build',
+    buildStart() {
+      const problems = (['fr', 'ar'] as const).flatMap((l) => missingTexts(en, TEXTS[l]).map((m) => `${l}${m}`));
+      if (problems.length) this.error(`Translations are out of step with src/i18n/en.ts:\n${problems.join('\n')}`);
+    },
+    generateBundle(_, bundle) {
+      for (const file of Object.values(bundle)) {
+        if (file.type !== 'chunk') continue;
+        const l = file.facadeModuleId?.match(/i18n\/(en|fr|ar)\.ts$/)?.[1] as Locale | undefined;
+        if (l) textChunk[l] = file.fileName;
+      }
+    },
     closeBundle() {
       const dist = path.resolve(__dirname, 'dist');
       const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
-      fs.writeFileSync(path.join(dist, 'index.html'), withBody(template, '/'));
-      const pages: PageSeo[] = Object.entries(pageSeo)
-        .filter(([key]) => key !== 'home')
-        .map(([, seo]) => seo);
-      for (const slug of CASE_STUDIES) {
-        const pretty = slug
-          .split('-')
-          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-          .join(' ');
-        pages.push({
-          title: `${pretty} Case Study | Mizan AI`,
-          description: `How ${pretty} runs shifts, checklists and team follow-up on WhatsApp with Mizan AI.`,
-          path: `/case-studies/${slug}`,
-          type: 'article',
-        });
-      }
-      for (const seo of pages) {
-        const url = absoluteUrl(seo.path);
-        const title = escapeAttr(seo.title);
-        const description = escapeAttr(seo.description);
-        let html = template
-          .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
-          .replace(/(<meta name="description" content=")[^"]*(")/, `$1${description}$2`)
-          .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
-          .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
-          .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${title}$2`)
-          .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${description}$2`)
-          .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${title}$2`)
-          .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${description}$2`);
-        if (seo.type === 'article') {
-          html = html.replace(/(<meta property="og:type" content=")[^"]*(")/, '$1article$2');
-        }
-        if (seo.noindex) {
-          html = html.replace(/(<meta name="robots" content=")[^"]*(")/, '$1noindex, follow$2');
-        }
-        const file = path.join(dist, `${seo.path.replace(/^\//, '')}.html`);
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, withBody(html, seo.path));
-      }
       if (!template.includes(SITE_URL)) {
         throw new Error('index.html does not use the canonical host ' + SITE_URL);
       }
+      for (const locale of LOCALES) {
+        const t = TEXTS[locale];
+        const { dir, og } = LOCALE_INFO[locale];
+        const head = [
+          ...(textChunk[locale] ? [`<link rel="modulepreload" crossorigin href="/${textChunk[locale]}" />`] : []),
+          ...(locale === 'ar' ? [`<link rel="stylesheet" href="${ARABIC_FONT_URL}" media="print" onload="this.media='all'" />`] : []),
+        ];
+        for (const seo of pagesIn(t)) {
+          const own = withLocale(seo.path, locale);
+          const url = absoluteUrl(own);
+          const title = escapeAttr(seo.title);
+          const description = escapeAttr(seo.description);
+          const links = alternates(seo.path).map((a) => `<link rel="alternate" hreflang="${a.l}" href="${a.url}" />`);
+          const others = LOCALES.filter((l) => l !== locale).map(
+            (l) => `<meta property="og:locale:alternate" content="${LOCALE_INFO[l].og}" />`,
+          );
+          const html = template
+            .replace('<html lang="en">', `<html lang="${locale}" dir="${dir}">`)
+            .replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`)
+            .replace(/(<meta name="description" content=")[^"]*(")/, (_m, a, b) => a + description + b)
+            .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
+            .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
+            .replace(/(<meta property="og:locale" content=")[^"]*(")/, `$1${og}$2`)
+            .replace(/(<meta property="og:title" content=")[^"]*(")/, (_m, a, b) => a + title + b)
+            .replace(/(<meta property="og:description" content=")[^"]*(")/, (_m, a, b) => a + description + b)
+            .replace(/(<meta name="twitter:title" content=")[^"]*(")/, (_m, a, b) => a + title + b)
+            .replace(/(<meta name="twitter:description" content=")[^"]*(")/, (_m, a, b) => a + description + b)
+            .replace(/(<meta property="og:type" content=")[^"]*(")/, `$1${seo.type ?? 'website'}$2`)
+            .replace(/(<meta name="robots" content=")[^"]*(")/, (m) => (seo.noindex ? '<meta name="robots" content="noindex, follow"' : m))
+            .replace('</head>', () => `  ${[...links, ...others, ...head].join('\n    ')}\n  </head>`)
+            .replace('<div id="root"></div>', () => `<div id="root">${SPLASH}${prerenderHtml(t, locale, seo.path) ?? ''}</div>`);
+          // "/" → index.html, "/fr" → fr.html, "/fr/pricing" → fr/pricing.html
+          const file = path.join(dist, own === '/' ? 'index.html' : `${own.slice(1)}.html`);
+          fs.mkdirSync(path.dirname(file), { recursive: true });
+          fs.writeFileSync(file, html);
+        }
+      }
+      const urls = pagesIn(en)
+        .filter((p) => !p.noindex)
+        .flatMap((p) => {
+          const alts = alternates(p.path);
+          const links = alts.map((a) => `<xhtml:link rel="alternate" hreflang="${a.l}" href="${a.url}"/>`).join('');
+          return LOCALES.map((l) => `  <url><loc>${absoluteUrl(withLocale(p.path, l))}</loc>${links}</url>`);
+        });
+      fs.writeFileSync(
+        path.join(dist, 'sitemap.xml'),
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`,
+      );
     },
   };
 }

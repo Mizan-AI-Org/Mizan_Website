@@ -8,76 +8,10 @@ import { VoiceTicket } from '../components/features/VoiceTicket';
 import { StockDemo } from '../components/features/StockDemo';
 import { HundredDirhams } from '../components/features/HundredDirhams';
 import { ApprovalsDemo } from '../components/features/ApprovalsDemo';
+import { dir, lp, useT } from '../i18n';
 import { APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 
-const MODULES = [
-  { id: 'tasks', label: 'Tasks' },
-  { id: 'shifts', label: 'Clock-in and shifts' },
-  { id: 'incidents', label: 'Incidents' },
-  { id: 'stock', label: 'Stock' },
-  { id: 'finance', label: 'Finance' },
-  { id: 'team', label: 'Team' },
-  { id: 'all', label: 'Full list' },
-];
-
-const ALL: { group: string; items: string[] }[] = [
-  {
-    group: 'Daily work',
-    items: [
-      'Tasks for a person, a role, a department or everyone on shift',
-      'Recurring tasks',
-      'Checklists sent step by step',
-      'Photo proof',
-      'Reservations and customer orders',
-      'Announcements to a role or a branch',
-    ],
-  },
-  {
-    group: 'People',
-    items: [
-      'Clock-in with location and selfie',
-      'Weekly schedules sent on WhatsApp',
-      'Shift swaps',
-      'Time off and absences',
-      'Overtime at Moroccan rates',
-      'Timesheet export for payroll',
-      'Staff files and documents',
-    ],
-  },
-  {
-    group: 'Stock and buying',
-    items: [
-      'Stock counts on WhatsApp',
-      'Waste tracking',
-      'Orders grouped by supplier',
-      'Deliveries checked in',
-      'Buying list from expected sales',
-      'Transfers between branches',
-    ],
-  },
-  {
-    group: 'Money',
-    items: [
-      'Daily sales',
-      'Profit and loss',
-      'Supplier invoices read from a photo',
-      'Bills to pay, with reminders',
-      'Sales from your POS through our API',
-      'CSV export',
-    ],
-  },
-  {
-    group: 'Control',
-    items: [
-      'Approval chains, up to three people',
-      'Signatures on WhatsApp, with a sealed PDF',
-      'Scorecards for each person',
-      'Several locations, compared side by side',
-      'Morning brief for managers',
-      'English, French, Arabic and Darija',
-    ],
-  },
-];
+const MODULES = ['tasks', 'shifts', 'incidents', 'stock', 'finance', 'team', 'all'] as const;
 
 /** Marks the module the reader is in. */
 function useActiveModule() {
@@ -88,13 +22,20 @@ function useActiveModule() {
       (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-35% 0px -60% 0px' },
     );
-    MODULES.forEach(({ id }) => {
+    MODULES.forEach((id) => {
       const el = document.getElementById(id);
       if (el) io.observe(el);
     });
     return () => io.disconnect();
   }, []);
   return active;
+}
+
+/** Distance from the bar's starting edge to the link's, along the reading direction. */
+function linkStart(link: HTMLElement, bar: HTMLElement) {
+  const a = link.getBoundingClientRect();
+  const b = bar.getBoundingClientRect();
+  return dir === 'rtl' ? a.right - b.right : a.left - b.left;
 }
 
 function KitchenClip() {
@@ -122,12 +63,13 @@ function KitchenClip() {
         <source src="/videos/scene-kitchen.webm" type="video/webm" />
         <source src="/videos/scene-kitchen.mp4" type="video/mp4" />
       </video>
-      <figcaption>Illustrative scene</figcaption>
+      <figcaption>{useT().features.clip}</figcaption>
     </figure>
   );
 }
 
 export default function Features() {
+  const { features: t, common } = useT();
   const active = useActiveModule();
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -135,7 +77,7 @@ export default function Features() {
   useEffect(() => {
     const bar = barRef.current;
     const link = bar?.querySelector<HTMLElement>('[aria-current]');
-    if (bar && link) bar.scrollTo({ left: link.offsetLeft - 24, behavior: 'smooth' });
+    if (bar && link) bar.scrollTo({ left: bar.scrollLeft + linkStart(link, bar) - 24 * (dir === 'rtl' ? -1 : 1), behavior: 'smooth' });
   }, [active]);
 
   return (
@@ -144,19 +86,17 @@ export default function Features() {
       <main id="main-content">
         <section className="fx-hero">
           <div className="container-custom">
-            <h1>Send Miya a message. See the work get done.</h1>
-            <p className="fx-hero__lede">
-              Tasks, shifts, stock, money and people, all run from WhatsApp. Pick a message and try it.
-            </p>
+            <h1>{t.title}</h1>
+            <p className="fx-hero__lede">{t.lede}</p>
             <AskMiya />
           </div>
         </section>
 
-        <nav className="fx-bar" aria-label="Features on this page">
+        <nav className="fx-bar" aria-label={t.barLabel}>
           <div className="container-custom" ref={barRef}>
-            {MODULES.map(({ id, label }) => (
+            {MODULES.map((id) => (
               <a key={id} href={`#${id}`} aria-current={active === id ? 'true' : undefined}>
-                {label}
+                {t.bar[id]}
               </a>
             ))}
           </div>
@@ -166,10 +106,8 @@ export default function Features() {
           <div className="container-custom fx-tasks__grid">
             <KitchenClip />
             <div>
-              <h2>Every task ends with an answer</h2>
-              <p className="fx-lead">
-                Amina has to check the fridge at 08:30. Choose what happens next, and see what Miya does about it.
-              </p>
+              <h2>{t.tasks.title}</h2>
+              <p className="fx-lead">{t.tasks.text}</p>
               <TaskLoop />
             </div>
           </div>
@@ -178,34 +116,24 @@ export default function Features() {
         <section id="shifts" className="fx-geo">
           <GeoDemo />
           <div className="container-custom fx-geo__copy">
-            <h2>Nobody clocks in from the bus</h2>
-            <p className="fx-lead">
-              Staff send their live location and a selfie on WhatsApp. It only works inside the circle you set around
-              your venue. Move Youssef and see.
-            </p>
+            <h2>{t.shifts.title}</h2>
+            <p className="fx-lead">{t.shifts.text}</p>
           </div>
         </section>
         <div className="fx-facts">
           <div className="container-custom">
-            <p>
-              <strong>Schedules</strong> go out on WhatsApp, and each person sees their own week.
-            </p>
-            <p>
-              <strong>Late arrivals</strong> reach the manager during the shift, not at the end of the month.
-            </p>
-            <p>
-              <strong>Overtime</strong> is worked out at Moroccan rates from the hours actually clocked.
-            </p>
+            {t.shifts.facts.map((f) => (
+              <p key={f.b}>
+                <strong>{f.b}</strong> {f.t}
+              </p>
+            ))}
           </div>
         </div>
 
         <section id="incidents" className="fx-sec fx-voice">
           <div className="container-custom">
-            <h2>Say it how you’d say it</h2>
-            <p className="fx-lead">
-              Something breaks and Karim holds the mic button. Whatever language he speaks, the same ticket reaches the
-              right person.
-            </p>
+            <h2>{t.incidents.title}</h2>
+            <p className="fx-lead">{t.incidents.text}</p>
             <VoiceTicket />
           </div>
         </section>
@@ -213,11 +141,8 @@ export default function Features() {
         <section id="stock" className="fx-sec fx-stock">
           <div className="container-custom">
             <div className="fx-split">
-              <h2>Count the shelf. The order writes itself.</h2>
-              <p className="fx-lead">
-                Your team sends the count on WhatsApp. Miya compares it with the level you want to keep and drafts the
-                order. Nothing is bought until you approve it.
-              </p>
+              <h2>{t.stock.title}</h2>
+              <p className="fx-lead">{t.stock.text}</p>
             </div>
             <StockDemo />
           </div>
@@ -226,11 +151,8 @@ export default function Features() {
         <section id="finance" className="fx-sec fx-finance">
           <div className="container-custom fx-finance__grid">
             <div className="fx-finance__head">
-              <h2>Where do 100 dirhams go?</h2>
-              <p className="fx-lead">
-                Mizan puts your sales, invoices and clocked hours together, so you know what each 100 MAD leaves you
-                before the month is over.
-              </p>
+              <h2>{t.finance.title}</h2>
+              <p className="fx-lead">{t.finance.text}</p>
             </div>
             <HundredDirhams />
           </div>
@@ -239,11 +161,8 @@ export default function Features() {
         <section id="team" className="fx-sec fx-team">
           <div className="container-custom fx-team__grid">
             <div>
-              <h2>Answer your team in one tap</h2>
-              <p className="fx-lead">
-                Swaps, days off, advances and purchases reach you on WhatsApp with what you need to decide. Go ahead,
-                clear the list.
-              </p>
+              <h2>{t.team.title}</h2>
+              <p className="fx-lead">{t.team.text}</p>
             </div>
             <ApprovalsDemo />
           </div>
@@ -251,9 +170,9 @@ export default function Features() {
 
         <section id="all" className="fx-sec fx-all">
           <div className="container-custom">
-            <h2>Everything in Mizan</h2>
+            <h2>{t.all.title}</h2>
             <div className="fx-all__grid">
-              {ALL.map((g) => (
+              {t.all.groups.map((g) => (
                 <div key={g.group}>
                   <h3>{g.group}</h3>
                   <ul>
@@ -264,29 +183,23 @@ export default function Features() {
                 </div>
               ))}
             </div>
-            <p className="fx-all__price">
-              From 490 MAD a month with unlimited staff. Add only the modules you use. <a href="/pricing">See pricing</a>
-            </p>
+            <p className="fx-all__price">{t.all.price} <a href={lp('/pricing')}>{common.seePricing}</a></p>
           </div>
         </section>
 
         <section className="mz-cta hx-cta">
           <div className="hx-hero__aurora" aria-hidden />
           <div className="container-custom mz-cta__inner">
-            <h2>Try it on your next shift</h2>
-            <p>Free for 14 days, no card needed. Your team already has the app.</p>
+            <h2>{t.cta.title}</h2>
+            <p>{t.cta.text}</p>
             <div className="mz-hero__ctas mz-hero__ctas--center">
-              <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary mz-btn--lg">
-                Start free
-              </a>
+              <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary mz-btn--lg">{common.startFree}</a>
               <a
                 href={CALENDLY_DEMO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mz-btn mz-btn--ghost mz-btn--lg"
-              >
-                Book a demo
-              </a>
+              >{common.bookDemo}</a>
             </div>
           </div>
         </section>

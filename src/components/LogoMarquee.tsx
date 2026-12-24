@@ -1,3 +1,5 @@
+import { useT } from '../i18n';
+
 const LOGOS = [
   { file: 'barometre', name: 'Barometre' },
   { file: 'zama-zama', name: 'Zama Zama' },
@@ -12,9 +14,10 @@ const LOGOS = [
 
 /** Customer logos, scrolling. The list is doubled so the loop is seamless. */
 export function LogoMarquee() {
+  const t = useT().logos;
   return (
-    <section className="lm" aria-label="Teams using Mizan AI">
-      <p className="lm__label">Trusted by restaurants, cafés and hospitality schools across Morocco</p>
+    <section className="lm" aria-label={t.aria}>
+      <p className="lm__label">{t.label}</p>
       <div className="lm__viewport">
         <ul className="lm__track">
           {[...LOGOS, ...LOGOS].map((l, i) => (
