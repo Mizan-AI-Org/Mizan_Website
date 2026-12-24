@@ -1,4 +1,4 @@
-import { useState , useRef } from 'react';
+import { createElement, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -31,7 +31,8 @@ import { LogoMarquee } from '../components/LogoMarquee';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 import { faqJsonLd } from '../lib/seo';
-import { HOME_FAQS } from '../lib/content';
+import { STORIES } from '../lib/stories';
+import { lp, useT } from '../i18n';
 
 const reveal = {
   initial: { opacity: 0, y: 22 },
@@ -40,61 +41,17 @@ const reveal = {
   transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
 };
 
-const values = [
-  { Icon: Bot, title: 'An AI operations manager', text: 'Miya helps you decide, assigns tasks and coordinates the team, in plain language.' },
-  { Icon: Layers, title: 'One control layer', text: 'Shifts, tasks, incidents, stock, HR and finance in one place, instead of five tools.' },
-  { Icon: MessageCircle, title: 'Zero-friction staff', text: 'Your team receives tasks and answers on WhatsApp. Nothing to install, nothing to learn.' },
-  { Icon: ClipboardList, title: 'Built for execution', text: 'Every task stays visible until it is done, proven, or in front of the right manager.' },
-  { Icon: MapPin, title: 'Geo clock-in', text: 'Staff clock in on WhatsApp with their live location and a selfie. No hardware.' },
-];
-
-const loop = [
-  { Icon: Send, title: 'Assign', text: 'One sentence to Miya, or set it once and it repeats.' },
-  { Icon: BellRing, title: 'Follow up', text: 'Reminders on WhatsApp during the shift, sooner when urgent.' },
-  { Icon: Camera, title: 'Prove', text: 'A live photo, location or signature closes the task.' },
-  { Icon: Siren, title: 'Escalate', text: 'Missed or blocked work reaches the right manager, with the reason.' },
-  { Icon: TrendingUp, title: 'Report', text: 'One debrief a day: done, on time, still open.' },
-];
-
-const results = [
-  { value: 1.5, decimals: 1, suffix: ' h', label: 'of manager follow-up automated every day' },
-  { value: 2, suffix: '×', label: 'faster response to incidents' },
-  { value: 800, prefix: '€', suffix: '+', label: 'saved a month per restaurant: less waste, fewer shortages, time back' },
-  { value: 3, prefix: '< ', suffix: ' min', label: 'to set up, with no training day' },
-];
-
-const compare = {
-  cols: ['Scheduling apps', 'Team chat apps', 'Excel + WhatsApp groups', 'Mizan AI'],
-  rows: [
-    { label: 'Tasks with proof and follow-up', v: [false, false, false, true] },
-    { label: 'Staff use WhatsApp, nothing to install', v: [false, false, true, true] },
-    { label: 'No training needed', v: [false, false, true, true] },
-    { label: 'English, French, Arabic and voice', v: [false, false, false, true] },
-    { label: 'Shifts, tasks, incidents, stock and HR in one place', v: [false, false, false, true] },
-  ],
-};
-
-const testimonials = [
-  {
-    quote:
-      'Mizan completely transformed how we manage operations and staff scheduling. What used to take hours now takes minutes.',
-    author: 'Hamza Hadni',
-    role: 'Owner, Barometre, Marrakech',
-    image: '/images/hamza.png',
-  },
-  {
-    quote: 'Our staff turnover dropped by 40% since implementing Mizan. The team loves the WhatsApp integration.',
-    author: 'Mohammed Al-Habib',
-    role: 'General Manager, Coastal Kitchen',
-    image: '/images/mohammed.png',
-  },
-  {
-    quote:
-      "The performance insights helped us identify and fix issues we didn't even know existed. ROI in the first month.",
-    author: 'Imran Haidar',
-    role: 'General Manager, Ima Restaurant, Benguerir',
-    image: '/images/imran.png',
-  },
+const VALUE_ICONS = [Bot, Layers, MessageCircle, ClipboardList, MapPin];
+const LOOP_ICONS = [Send, BellRing, Camera, Siren, TrendingUp];
+const RESULT_VALUES = [1.5, 2, 800, 3];
+const SETUP_STEPS = [SetupBusiness, SetupModules, SetupTeam];
+/** Which tool does what, in the order of the comparison's columns. */
+const COMPARE = [
+  [false, false, false, true],
+  [false, false, true, true],
+  [false, false, true, true],
+  [false, false, false, true],
+  [false, false, false, true],
 ];
 
 function Counter({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
@@ -102,10 +59,11 @@ function Counter({ value, prefix = '', suffix = '' }: { value: number; prefix?: 
 }
 
 function Faq() {
+  const { list } = useT().home.faq;
   const [open, setOpen] = useState<number | null>(0);
   return (
     <div className="mz-faq">
-      {HOME_FAQS.map((item, i) => {
+      {list.map((item, i) => {
         const isOpen = open === i;
         return (
           <div key={item.question} className={`mz-faq__item ${isOpen ? 'is-open' : ''}`}>
@@ -124,12 +82,13 @@ function Faq() {
 }
 
 export default function Index() {
+  const { home: t, common, dash, customers } = useT();
   const stageRef = useRef<HTMLDivElement>(null);
   useStoryVisibility(stageRef);
   return (
     <div className="mz-home">
       <Navigation />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(HOME_FAQS)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(t.faq.list)) }} />
       <main id="main-content">
         {/* HERO */}
         <section className="hx-hero" aria-label="Mizan AI">
@@ -143,35 +102,32 @@ export default function Index() {
               className="hx-hero__copy"
             >
               <p className="mz-eyebrow mz-eyebrow--dark">
-                <span className="mz-dot" aria-hidden /> Meet Miya, your AI operations manager
+                <span className="mz-dot" aria-hidden /> {t.eyebrow}
               </p>
               <h1 className="hx-title">
-                Run your entire business{' '}
+                {t.title}{' '}
                 <span className="hx-title__wa">
-                  on WhatsApp.
+                  {t.titleAccent}
                   <svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden>
                     <path d="M4 16 C 60 6, 120 4, 170 10 S 260 20, 296 8" />
                   </svg>
                 </span>
               </h1>
-              <p className="hx-lede">
-                Miya assigns the work, chases it and proves it got done. Your team just uses
-                WhatsApp. You get one dashboard and only what needs you.
-              </p>
+              <p className="hx-lede">{t.lede}</p>
               <div className="mz-hero__ctas">
                 <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary mz-btn--lg">
-                  Start free for 14 days <ArrowRight size={18} aria-hidden />
+                  {common.startFree14} <ArrowRight size={18} aria-hidden />
                 </a>
                 <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--ghost mz-btn--lg">
-                  Book a demo
+                  {common.bookDemo}
                 </a>
               </div>
               <ul className="mz-hero__facts">
                 <li>
-                  <Check size={16} aria-hidden /> Live in under 3 minutes
+                  <Check size={16} aria-hidden /> {t.facts[0]}
                 </li>
                 <li>
-                  <Check size={16} aria-hidden /> No app to install
+                  <Check size={16} aria-hidden /> {t.facts[1]}
                 </li>
                 <li>
                   <Check size={16} aria-hidden /> English · Français · العربية
@@ -186,7 +142,7 @@ export default function Index() {
                 transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
                 className="hx-stage__laptop"
               >
-                <Laptop label="The Mizan AI manager dashboard on a laptop">
+                <Laptop label={dash.label}>
                   <DashboardMock />
                 </Laptop>
               </motion.div>
@@ -210,12 +166,9 @@ export default function Index() {
         <section className="mz-section hx-action" aria-labelledby="action-title">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head mz-section__head--light">
-              <p className="mz-eyebrow mz-eyebrow--dark">Mizan in action</p>
-              <h2 id="action-title">One app your team already has. Every role, every shift.</h2>
-              <p>
-                From the first clock-in to the last approval, your team just uses WhatsApp. Miya logs the
-                proof, routes the problems and tells you only what needs you.
-              </p>
+              <p className="mz-eyebrow mz-eyebrow--dark">{t.action.eyebrow}</p>
+              <h2 id="action-title">{t.action.title}</h2>
+              <p>{t.action.text}</p>
             </motion.div>
             <motion.div {...reveal}>
               <SceneReel />
@@ -227,12 +180,9 @@ export default function Index() {
         <section className="mz-section hx-routing">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head">
-              <p className="mz-eyebrow">How it works</p>
-              <h2>Your team talks. Miya routes it.</h2>
-              <p>
-                Voice notes, French, Arabic, English. Every message lands with the right person and
-                the right system, and nothing falls through the cracks.
-              </p>
+              <p className="mz-eyebrow">{t.routing.eyebrow}</p>
+              <h2>{t.routing.title}</h2>
+              <p>{t.routing.text}</p>
             </motion.div>
             <motion.div {...reveal}>
               <RoutingFlow />
@@ -244,14 +194,14 @@ export default function Index() {
         <section className="mz-section mz-section--sand">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head">
-              <p className="mz-eyebrow">What you get</p>
-              <h2>An assistant manager that never clocks out.</h2>
+              <p className="mz-eyebrow">{t.values.eyebrow}</p>
+              <h2>{t.values.title}</h2>
             </motion.div>
             <div className="hx-values">
-              {values.map(({ Icon, title, text }, i) => (
+              {t.values.list.map(({ title, text }, i) => (
                 <motion.div key={title} {...reveal} transition={{ ...reveal.transition, delay: i * 0.06 }} className="hx-value">
                   <span className="hx-value__icon">
-                    <Icon size={22} aria-hidden />
+                    {createElement(VALUE_ICONS[i], { size: 22, 'aria-hidden': true })}
                   </span>
                   <span className="hx-value__n">0{i + 1}</span>
                   <h3>{title}</h3>
@@ -266,15 +216,15 @@ export default function Index() {
         <section className="mz-section mz-section--ink">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head mz-section__head--light">
-              <p className="mz-eyebrow mz-eyebrow--dark">Accountability, built in</p>
-              <h2>Not reminders. Follow-through.</h2>
-              <p>Most tools stop once a task is assigned. Miya keeps going until it's done.</p>
+              <p className="mz-eyebrow mz-eyebrow--dark">{t.loop.eyebrow}</p>
+              <h2>{t.loop.title}</h2>
+              <p>{t.loop.text}</p>
             </motion.div>
             <ol className="hx-loop">
-              {loop.map(({ Icon, title, text }, i) => (
+              {t.loop.list.map(({ title, text }, i) => (
                 <motion.li key={title} {...reveal} transition={{ ...reveal.transition, delay: i * 0.07 }}>
                   <span className="hx-loop__icon">
-                    <Icon size={20} aria-hidden />
+                    {createElement(LOOP_ICONS[i], { size: 20, 'aria-hidden': true })}
                   </span>
                   <h3>{title}</h3>
                   <p>{text}</p>
@@ -288,21 +238,14 @@ export default function Index() {
         <section className="mz-section">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head">
-              <p className="mz-eyebrow">Results from our pilot restaurants</p>
-              <h2>Pays for itself in the first week.</h2>
+              <p className="mz-eyebrow">{t.results.eyebrow}</p>
+              <h2>{t.results.title}</h2>
             </motion.div>
             <div className="hx-results">
-              {results.map((r, i) => (
+              {t.results.list.map((r, i) => (
                 <motion.div key={r.label} {...reveal} transition={{ ...reveal.transition, delay: i * 0.07 }} className="hx-result">
                   <strong>
-                    {'decimals' in r ? (
-                      <>
-                        {r.value}
-                        {r.suffix}
-                      </>
-                    ) : (
-                      <Counter value={r.value} prefix={r.prefix} suffix={r.suffix} />
-                    )}
+                    {r.fixed || <Counter value={RESULT_VALUES[i]} prefix={r.prefix} suffix={r.suffix} />}
                   </strong>
                   <p>{r.label}</p>
                 </motion.div>
@@ -315,23 +258,19 @@ export default function Index() {
         <section className="mz-section mz-section--mint" id="setup">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head">
-              <p className="mz-eyebrow">Fully onboarded in under 3 minutes</p>
-              <h2>Sign up before your coffee cools.</h2>
-              <p>No consultants. No training day. Three steps and Miya is working your next shift.</p>
+              <p className="mz-eyebrow">{t.setup.eyebrow}</p>
+              <h2>{t.setup.title}</h2>
+              <p>{t.setup.text}</p>
             </motion.div>
             <div className="hx-setup">
-              {[
-                { n: '1', t: 'Pick your business', d: 'Miya loads the right automations.', C: SetupBusiness },
-                { n: '2', t: 'Choose your modules', d: 'Pay only for what you switch on.', C: SetupModules },
-                { n: '3', t: 'Invite your team', d: 'Everyone gets a WhatsApp. Done.', C: SetupTeam },
-              ].map(({ n, t, d, C }, i) => (
-                <motion.figure key={n} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }} className="hx-setup__step">
-                  <C />
+              {SETUP_STEPS.map((Step, i) => (
+                <motion.figure key={i} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }} className="hx-setup__step">
+                  <Step />
                   <figcaption>
-                    <span>{n}</span>
+                    <span>{i + 1}</span>
                     <div>
-                      <strong>{t}</strong>
-                      <p>{d}</p>
+                      <strong>{t.setup.steps[i].t}</strong>
+                      <p>{t.setup.steps[i].d}</p>
                     </div>
                   </figcaption>
                 </motion.figure>
@@ -339,7 +278,7 @@ export default function Index() {
             </div>
             <div className="mz-center">
               <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary mz-btn--lg">
-                Start your free trial <ArrowRight size={18} aria-hidden />
+                {t.setup.cta} <ArrowRight size={18} aria-hidden />
               </a>
             </div>
           </div>
@@ -349,25 +288,25 @@ export default function Index() {
         <section className="mz-section">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head">
-              <p className="mz-eyebrow">Why Mizan</p>
-              <h2>Other tools need training. We don't.</h2>
-              <p>WhatsApp is already on every frontline worker's phone. That's our head start, and yours.</p>
+              <p className="mz-eyebrow">{t.compare.eyebrow}</p>
+              <h2>{t.compare.title}</h2>
+              <p>{t.compare.text}</p>
             </motion.div>
-            <motion.div {...reveal} className="hx-compare" role="table" aria-label="Mizan AI compared with other tools">
+            <motion.div {...reveal} className="hx-compare" role="table" aria-label={t.compare.aria}>
               <div className="hx-compare__row hx-compare__row--head" role="row">
                 <span role="columnheader" />
-                {compare.cols.map((c, i) => (
+                {t.compare.cols.map((c, i) => (
                   <span key={c} role="columnheader" className={i === 3 ? 'is-us' : ''}>
                     {i === 3 ? <img src="/logo-96.png" alt="" width={18} height={18} /> : null}
                     {c}
                   </span>
                 ))}
               </div>
-              {compare.rows.map((row) => (
-                <div key={row.label} className="hx-compare__row" role="row">
-                  <span role="rowheader">{row.label}</span>
-                  {row.v.map((ok, i) => (
-                    <span key={i} role="cell" className={`${i === 3 ? 'is-us' : ''} ${ok ? 'ok' : 'no'}`} aria-label={ok ? 'Yes' : 'No'}>
+              {COMPARE.map((cells, r) => (
+                <div key={r} className="hx-compare__row" role="row">
+                  <span role="rowheader">{t.compare.rows[r]}</span>
+                  {cells.map((ok, i) => (
+                    <span key={i} role="cell" className={`${i === 3 ? 'is-us' : ''} ${ok ? 'ok' : 'no'}`} aria-label={ok ? common.yes : common.no}>
                       {ok ? <Check size={18} aria-hidden /> : <XIcon size={16} aria-hidden />}
                     </span>
                   ))}
@@ -381,20 +320,20 @@ export default function Index() {
         <section className="hx-price">
           <div className="container-custom hx-price__inner">
             <div>
-              <p className="mz-eyebrow mz-eyebrow--dark">Simple pricing</p>
+              <p className="mz-eyebrow mz-eyebrow--dark">{t.price.eyebrow}</p>
               <h2>
-                From <span>490 MAD</span> a month.
+                {t.price.from} <span>{t.price.amount}</span> {t.price.after}
                 <br />
-                Unlimited staff.
+                {t.price.line2}
               </h2>
-              <p>The platform and Miya included. Add only the modules you run. 14 days free.</p>
+              <p>{t.price.text}</p>
             </div>
             <div className="hx-price__ctas">
-              <a href="/pricing" className="mz-btn mz-btn--primary mz-btn--lg">
-                See pricing <ArrowRight size={18} aria-hidden />
+              <a href={lp('/pricing')} className="mz-btn mz-btn--primary mz-btn--lg">
+                {common.seePricing} <ArrowRight size={18} aria-hidden />
               </a>
               <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--ghost mz-btn--lg">
-                Start free
+                {common.startFree}
               </a>
             </div>
           </div>
@@ -404,31 +343,33 @@ export default function Index() {
         <section className="mz-section">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head">
-              <p className="mz-eyebrow">Customers</p>
-              <h2>Operators who stopped chasing their team.</h2>
+              <p className="mz-eyebrow">{t.quotes.eyebrow}</p>
+              <h2>{t.quotes.title}</h2>
             </motion.div>
             <div className="mz-quotes">
-              {testimonials.map((t, i) => (
-                <motion.figure key={t.author} {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }} className="mz-quote">
-                  <div className="mz-quote__stars" aria-label="5 out of 5">
+              {STORIES.map(({ id, author, image }, i) => (
+                <motion.figure key={id} {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }} className="mz-quote">
+                  <div className="mz-quote__stars" aria-label={t.quotes.stars}>
                     {[0, 1, 2, 3, 4].map((n) => (
                       <Star key={n} size={15} aria-hidden />
                     ))}
                   </div>
-                  <blockquote>“{t.quote}”</blockquote>
+                  <blockquote>
+                    <q>{customers.stories[id].quote}</q>
+                  </blockquote>
                   <figcaption>
-                    <img src={t.image} alt="" width={44} height={44} loading="lazy" />
+                    <img src={image} alt="" width={44} height={44} loading="lazy" />
                     <div>
-                      <strong>{t.author}</strong>
-                      <span>{t.role}</span>
+                      <strong>{author}</strong>
+                      <span>{customers.stories[id].homeRole}</span>
                     </div>
                   </figcaption>
                 </motion.figure>
               ))}
             </div>
             <div className="mz-center">
-              <a href="/case-studies" className="mz-link">
-                Read their stories <ArrowRight size={16} aria-hidden />
+              <a href={lp('/case-studies')} className="mz-link">
+                {t.quotes.link} <ArrowRight size={16} aria-hidden />
               </a>
             </div>
           </div>
@@ -438,10 +379,10 @@ export default function Index() {
         <section className="mz-section mz-section--sand" id="faq">
           <div className="container-custom mz-faq-wrap">
             <motion.div {...reveal} className="mz-section__head mz-section__head--left">
-              <p className="mz-eyebrow">Questions</p>
-              <h2>Good to know</h2>
+              <p className="mz-eyebrow">{t.faq.eyebrow}</p>
+              <h2>{t.faq.title}</h2>
               <p>
-                Something else? Write to{' '}
+                {t.faq.text}{' '}
                 <a href="mailto:sales@heymizan.ai" className="mz-inline-link">
                   sales@heymizan.ai
                 </a>
@@ -456,14 +397,14 @@ export default function Index() {
         <section className="mz-cta hx-cta">
           <div className="hx-hero__aurora" aria-hidden />
           <div className="container-custom mz-cta__inner">
-            <h2>Give Miya tomorrow's shift.</h2>
-            <p>14 days free. Unlimited staff. Live in under 3 minutes.</p>
+            <h2>{t.cta.title}</h2>
+            <p>{t.cta.text}</p>
             <div className="mz-hero__ctas mz-hero__ctas--center">
               <a href={APP_SIGNUP_URL} className="mz-btn mz-btn--primary mz-btn--lg">
-                Start free <ArrowRight size={18} aria-hidden />
+                {common.startFree} <ArrowRight size={18} aria-hidden />
               </a>
               <a href={CALENDLY_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mz-btn mz-btn--ghost mz-btn--lg">
-                Book a demo
+                {common.bookDemo}
               </a>
             </div>
           </div>

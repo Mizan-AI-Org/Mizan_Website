@@ -3,6 +3,8 @@ import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { APP_LOGIN_URL, APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 import { getRouteFromLocation } from '../lib/routing';
+import { lp, useT } from '../i18n';
+import { LanguageMenu } from './LanguageMenu';
 
 const DARK_HERO_PAGES = new Set(['home', 'features', 'case-studies', 'contact', 'pricing']);
 
@@ -11,6 +13,7 @@ function isHomeRoute() {
 }
 
 export function Navigation() {
+  const t = useT();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHome, setIsHome] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -33,23 +36,23 @@ export function Navigation() {
   const useHeroNav = isHome && !isScrolled;
 
   const navLinks = [
-    { name: 'Features', href: '/features' },
-    { name: 'Pricing', href: '/pricing' },
-    { name: 'Customers', href: '/case-studies' },
-    { name: 'Contact', href: '/contact' },
+    { name: t.nav.features, href: lp('/features') },
+    { name: t.nav.pricing, href: lp('/pricing') },
+    { name: t.nav.customers, href: lp('/case-studies') },
+    { name: t.nav.contact, href: lp('/contact') },
   ];
 
   return (
     <nav
       className={`site-nav ${useHeroNav ? 'site-nav--top' : 'site-nav--scrolled'}`}
-      aria-label="Primary"
+      aria-label={t.nav.label}
     >
       <div className="container-custom">
         <div className="site-nav__inner">
-          <a href="/" className="site-nav__brand" aria-label="Mizan AI home">
+          <a href={lp('/')} className="site-nav__brand" aria-label={t.nav.homeLabel}>
             <img
               src="/logo-96.png"
-              alt="Mizan AI logo"
+              alt={t.nav.logoAlt}
               width={36}
               height={36}
               className="site-nav__logo"
@@ -65,32 +68,35 @@ export function Navigation() {
             ))}
           </div>
 
-          <div className="site-nav__actions">
-            <a href={APP_LOGIN_URL} className="site-nav__demo site-nav__login">
-              Log in
-            </a>
-            <a
-              href={CALENDLY_DEMO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="site-nav__demo"
-            >
-              Book a demo
-            </a>
-            <a href={APP_SIGNUP_URL} className="site-nav__trial">
-              Start free
-            </a>
-          </div>
+          <div className="site-nav__end">
+            <LanguageMenu />
+            <div className="site-nav__actions">
+              <a href={APP_LOGIN_URL} className="site-nav__demo site-nav__login">
+                {t.nav.login}
+              </a>
+              <a
+                href={CALENDLY_DEMO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="site-nav__demo"
+              >
+                {t.common.bookDemo}
+              </a>
+              <a href={APP_SIGNUP_URL} className="site-nav__trial">
+                {t.common.startFree}
+              </a>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen((open) => !open)}
-            className="site-nav__menu-btn"
-            aria-label="Toggle menu"
-            aria-expanded={isMobileMenuOpen}
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+              className="site-nav__menu-btn"
+              aria-label={t.nav.toggle}
+              aria-expanded={isMobileMenuOpen}
+            >
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -121,17 +127,17 @@ export function Navigation() {
                   className="site-nav__demo"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Book a demo
+                  {t.common.bookDemo}
                 </a>
                 <a href={APP_LOGIN_URL} className="site-nav__demo">
-                  Log in
+                  {t.nav.login}
                 </a>
                 <a
                   href={APP_SIGNUP_URL}
                   className="site-nav__trial"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Start free
+                  {t.common.startFree}
                 </a>
               </div>
             </div>

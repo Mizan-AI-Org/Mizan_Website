@@ -115,7 +115,7 @@
   border: 0;
   background: none;
   font-family: var(--mz-font);
-  text-align: right;
+  text-align: end;
   cursor: pointer;
 }
 .ask__say {
@@ -140,7 +140,7 @@
   color: #0b2018;
 }
 .ask__hint {
-  padding-right: 4px;
+  padding-inline-end: 4px;
   color: rgba(255, 255, 255, 0.6);
   font-size: 0.86rem;
 }
@@ -150,7 +150,7 @@
   gap: 2px;
 }
 .ask__wave svg {
-  margin-right: 5px;
+  margin-inline-end: 5px;
 }
 .ask__wave i {
   width: 2px;
@@ -263,7 +263,7 @@
 .ask__record dd {
   margin: 0;
   font-weight: 620;
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 .ask__blank {
@@ -352,7 +352,7 @@
 }
 .fx-clip figcaption {
   position: absolute;
-  left: 18px;
+  inset-inline-start: 18px;
   bottom: 14px;
   color: rgba(255, 255, 255, 0.85);
   font-size: 0.82rem;
@@ -383,7 +383,7 @@
   content: '';
   position: absolute;
   z-index: 1;
-  left: 4.25rem;
+  inset-inline-start: 4.25rem;
   top: 0.3rem;
   width: 0.95rem;
   height: 0.95rem;
@@ -393,7 +393,7 @@
 .loop__steps li:not(:last-child)::after {
   content: '';
   position: absolute;
-  left: 4.66rem;
+  inset-inline-start: 4.66rem;
   top: 0.9rem;
   bottom: -0.4rem;
   width: 2px;
@@ -445,7 +445,7 @@
 .geo__map {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   width: 78%;
   height: 100%;
 }
@@ -536,7 +536,7 @@
 }
 .geo__panel {
   position: absolute;
-  left: max(4rem, calc(50% - 56rem));
+  inset-inline-start: max(4rem, calc(50% - 56rem));
   bottom: 3.6rem;
   width: 25rem;
 }
@@ -561,12 +561,12 @@
 .geo__panel input::-webkit-slider-runnable-track {
   height: 8px;
   border-radius: 8px;
-  background: linear-gradient(90deg, #e2aea3 61.5%, #6fceA7 61.5%);
+  background: linear-gradient(var(--track, 90deg), #e2aea3 61.5%, #6fceA7 61.5%);
 }
 .geo__panel input::-moz-range-track {
   height: 8px;
   border-radius: 8px;
-  background: linear-gradient(90deg, #e2aea3 61.5%, #6fcea7 61.5%);
+  background: linear-gradient(var(--track, 90deg), #e2aea3 61.5%, #6fcea7 61.5%);
 }
 .geo__panel input::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -896,14 +896,15 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  padding: 0.85rem 0 0.85rem 1.6rem;
+  padding-block: 0.85rem;
+  padding-inline: 1.6rem 0;
   border-top: 1px solid var(--mz-line);
   position: relative;
 }
 .coins__key dl > div::before {
   content: '';
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   width: 0.85rem;
   height: 0.85rem;
   border-radius: 50%;
@@ -1061,7 +1062,7 @@
 /* ───────── Smaller screens ───────── */
 @media (max-width: 1279px) {
   .geo__panel {
-    left: 3rem;
+    inset-inline-start: 3rem;
   }
 }
 @media (max-width: 1099px) {
@@ -1152,7 +1153,7 @@
     flex: none;
     align-items: flex-start;
     max-width: 17rem;
-    text-align: left;
+    text-align: start;
   }
   .ask__record {
     width: 100%;

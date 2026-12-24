@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { locale, useT } from '../i18n';
+import { LOCALES, LOCALE_INFO, withLocale } from '../i18n/locales';
 import {
   DEFAULT_OG_IMAGE,
   SITE_NAME,
@@ -34,6 +36,18 @@ function upsertLink(rel: string, href: string) {
   el.setAttribute('href', href);
 }
 
+/** Points Google to the same page in the other languages. */
+function upsertAlternates(path: string) {
+  document.head.querySelectorAll('link[hreflang]').forEach((el) => el.remove());
+  for (const l of [...LOCALES, 'x-default'] as const) {
+    const el = document.createElement('link');
+    el.rel = 'alternate';
+    el.hreflang = l;
+    el.href = absoluteUrl(withLocale(path, l === 'x-default' ? 'en' : l));
+    document.head.appendChild(el);
+  }
+}
+
 function upsertJsonLd(id: string, data: Record<string, unknown> | Record<string, unknown>[]) {
   let el = document.getElementById(id) as HTMLScriptElement | null;
   if (!el) {
@@ -52,15 +66,13 @@ export function Seo({
   image = DEFAULT_OG_IMAGE,
   type = 'website',
   noindex = false,
-  keywords = [],
   jsonLd,
 }: SeoProps) {
   useEffect(() => {
-    const canonical = absoluteUrl(path);
+    const canonical = absoluteUrl(withLocale(path, locale));
     const ogImage = image.startsWith('http') ? image : absoluteUrl(image);
 
     document.title = title;
-    document.documentElement.lang = 'en';
 
     upsertMeta('name', 'description', description);
     upsertMeta(
@@ -76,15 +88,13 @@ export function Seo({
     upsertMeta('name', 'author', SITE_NAME);
     upsertMeta('name', 'application-name', SITE_NAME);
     upsertMeta('name', 'theme-color', '#00d98f');
-    if (keywords.length) {
-      upsertMeta('name', 'keywords', keywords.join(', '));
-    }
 
     upsertLink('canonical', canonical);
+    upsertAlternates(path);
 
     upsertMeta('property', 'og:type', type);
     upsertMeta('property', 'og:site_name', SITE_NAME);
-    upsertMeta('property', 'og:locale', 'en_US');
+    upsertMeta('property', 'og:locale', LOCALE_INFO[locale].og);
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', canonical);
@@ -101,19 +111,20 @@ export function Seo({
     if (jsonLd) {
       upsertJsonLd('page-jsonld', Array.isArray(jsonLd) ? jsonLd : [jsonLd]);
     }
-  }, [title, description, path, image, type, noindex, keywords, jsonLd]);
+  }, [title, description, path, image, type, noindex, jsonLd]);
 
   return null;
 }
 
 export function SiteJsonLd() {
+  const t = useT();
   useEffect(() => {
     upsertJsonLd('org-jsonld', [
       organizationJsonLd(),
-      softwareApplicationJsonLd(),
-      websiteJsonLd(),
+      softwareApplicationJsonLd(t),
+      websiteJsonLd(t),
     ]);
-  }, []);
+  }, [t]);
 
   return null;
 }

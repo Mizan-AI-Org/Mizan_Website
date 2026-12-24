@@ -9,8 +9,29 @@ const Pricing = lazy(() => import("./routes/pricing"));
 const Contact = lazy(() => import("./routes/contact"));
 const ComingSoon = lazy(() => import("./routes/coming-soon"));
 const CaseStudies = lazy(() => import("./routes/case-studies._index"));
-const Privacy = lazy(() => import("./routes/privacy"));
-const Terms = lazy(() => import("./routes/terms"));
+
+const legalTexts = {
+  privacy: {
+    en: () => import("../Mizan AI Privacy Policy.md?raw"),
+    fr: () => import("../Mizan AI Privacy Policy.fr.md?raw"),
+    ar: () => import("../Mizan AI Privacy Policy.ar.md?raw"),
+  },
+  terms: {
+    en: () => import("../Mizan AI Terms of Service.md?raw"),
+    fr: () => import("../Mizan AI Terms of Service.fr.md?raw"),
+    ar: () => import("../Mizan AI Terms of Service.ar.md?raw"),
+  },
+};
+const legalPage = (doc: "privacy" | "terms") =>
+  lazy(async () => {
+    const [{ default: Legal }, { default: text }] = await Promise.all([
+      import("./routes/legal"),
+      legalTexts[doc][locale](),
+    ]);
+    return { default: () => <Legal doc={doc} text={text} /> };
+  });
+const Privacy = legalPage("privacy");
+const Terms = legalPage("terms");
 
 // Read the route before the first render so no page flashes another one.
 function initialRoute() {
@@ -20,11 +41,10 @@ function initialRoute() {
 }
 import { Analytics } from "@vercel/analytics/react";
 import { Seo, SiteJsonLd } from "./components/Seo";
-import {
-  breadcrumbJsonLd,
-  pageSeo,
-  defaultSeo,
-} from "./lib/seo";
+import { breadcrumbJsonLd, seoFor } from "./lib/seo";
+import { lp, locale, useT } from "./i18n";
+import { splitLocale } from "./i18n/locales";
+import { LanguageBar } from "./components/LanguageBar";
 import {
   getRouteFromLocation,
   migrateLegacyHashRoutes,
@@ -33,6 +53,7 @@ import {
 } from "./lib/routing";
 
 export default function App() {
+  const t = useT();
   const [page, setPage] = useState<AppPage>(() => initialRoute().page);
   const [subpath, setSubpath] = useState(() => initialRoute().subpath);
   // The first page appears straight from the splash; later page changes fade in.
@@ -60,6 +81,7 @@ export default function App() {
       if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin || /\.[a-z0-9]+$/i.test(url.pathname)) return;
+      if (splitLocale(url.pathname)[0] !== locale) return; // another language: load that page
       const samePage = url.pathname === window.location.pathname;
       if (samePage && url.hash) return; // in-page anchor: let the browser scroll
       e.preventDefault();
@@ -78,39 +100,23 @@ export default function App() {
     };
   }, []);
 
-  const seo = useMemo(() => {
-    const base = pageSeo[page] ?? defaultSeo;
-    if (page === "case-studies" && subpath) {
-      const pretty = subpath
-        .split("-")
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join(" ");
-      return {
-        ...base,
-        title: `${pretty} Case Study | Mizan AI`,
-        description: `How ${pretty} runs shifts, checklists and team follow-up on WhatsApp with Mizan AI.`,
-        path: `/case-studies/${subpath}`,
-        type: "article" as const,
-      };
-    }
-    return base;
-  }, [page, subpath]);
+  const seo = useMemo(() => seoFor(t, page, subpath), [t, page, subpath]);
 
   const jsonLd = useMemo(() => {
-    const crumbs = [{ name: "Home", path: "/" }];
+    const crumbs = [{ name: t.common.home, path: lp("/") }];
     if (page === "case-studies") {
-      crumbs.push({ name: "Case Studies", path: "/case-studies" });
+      crumbs.push({ name: t.nav.customers, path: lp("/case-studies") });
       if (subpath) {
         crumbs.push({
           name: seo.title.split("|")[0].trim(),
-          path: seo.path,
+          path: lp(seo.path),
         });
       }
     } else if (page !== "home") {
-      crumbs.push({ name: seo.title.split("|")[0].trim(), path: seo.path });
+      crumbs.push({ name: seo.title.split("|")[0].trim(), path: lp(seo.path) });
     }
     return breadcrumbJsonLd(crumbs);
-  }, [page, seo, subpath]);
+  }, [t, page, seo, subpath]);
 
   const renderPage = () => {
     if (page === "features") return <Features />;
@@ -121,10 +127,7 @@ export default function App() {
     if (page === "case-studies") return <CaseStudies />;
     if (page === "blog") {
       return (
-        <ComingSoon
-          title="Blog coming soon"
-          description="Notes from the floor on running restaurant and hospitality operations with Mizan AI. Coming soon."
-        />
+        <ComingSoon title={t.blog.title} description={t.blog.text} />
       );
     }
     return <Index />;
@@ -139,6 +142,7 @@ export default function App() {
           {renderPage()}
         </div>
       </Suspense>
+      <LanguageBar />
       <Analytics />
     </>
   );

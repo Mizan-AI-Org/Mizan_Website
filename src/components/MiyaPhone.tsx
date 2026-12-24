@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useStoryStep } from '../lib/useStoryClock';
 import { CheckCheck, Camera, MapPin, ChevronLeft, Video, Phone, Plus, Mic } from 'lucide-react';
 import { IPhone } from './devices/IPhone';
+import { useT, type Dict } from '../i18n';
 
 type Bubble =
   | { id: string; from: 'miya' | 'staff'; text: string; time: string; buttons?: string[] }
@@ -9,28 +10,12 @@ type Bubble =
   | { id: string; from: 'staff'; voice: true; length: string; time: string };
 
 /** Mirrors real Mizan flows: morning brief, proof photo, voice incident, follow-up. */
-const CONVERSATION: Bubble[] = [
-  {
-    id: 'brief',
-    from: 'miya',
-    time: '08:58',
-    text: 'Good morning Amina ☀️ Your shift starts at 9:00. Today:\n1. Opening checklist\n2. Fridge temperatures\n3. Vegetable delivery',
-    buttons: ['Start checklist'],
-  },
-  { id: 'proof', from: 'staff', photo: true, caption: 'Fridge 2: 3°C', time: '09:14' },
-  {
-    id: 'thanks',
-    from: 'miya',
-    time: '09:14',
-    text: '✅ Done at 09:14 with your photo. 2 tasks left.',
-  },
+const conversation = (t: Dict['phone']): Bubble[] => [
+  { id: 'brief', from: 'miya', time: '08:58', text: t.brief, buttons: [t.start] },
+  { id: 'proof', from: 'staff', photo: true, caption: t.fridge, time: '09:14' },
+  { id: 'thanks', from: 'miya', time: '09:14', text: t.done },
   { id: 'voice', from: 'staff', voice: true, length: '0:07', time: '10:02' },
-  {
-    id: 'routed',
-    from: 'miya',
-    time: '10:02',
-    text: '🔧 Got it: dishwasher leaking. Youssef (maintenance) is on it and your manager knows.',
-  },
+  { id: 'routed', from: 'miya', time: '10:02', text: t.routed },
 ];
 
 const WAVE = [4, 9, 14, 7, 12, 16, 10, 6, 13, 8, 15, 11, 5, 9, 12, 7, 4, 10, 14, 6];
@@ -39,28 +24,30 @@ export function MiyaPhone({ className = '' }: { className?: string }) {
   // Shared with the laptop dashboard so both devices tell the same story.
   const shown = useStoryStep() + 1;
 
-  const end = Math.min(shown, CONVERSATION.length);
-  const visible = CONVERSATION.slice(Math.max(0, end - 3), end);
+  const t = useT().phone;
+  const lines = conversation(t);
+  const end = Math.min(shown, lines.length);
+  const visible = lines.slice(Math.max(0, end - 3), end);
 
   return (
     <IPhone
       className={className}
       statusBar="dark"
-      label="Miya on WhatsApp: a morning brief, a photo as proof, and a voice note routed to maintenance"
+      label={t.label}
     >
       <div className="wa">
         <div className="wa__head">
           <ChevronLeft size={22} aria-hidden />
           <img src="/logo-96.png" alt="" className="wa__avatar" width={34} height={34} />
           <div className="wa__who">
-            <p>Miya · Café Atlas</p>
-            <span>online</span>
+            <p>{t.name}</p>
+            <span>{t.online}</span>
           </div>
           <Video size={19} aria-hidden />
           <Phone size={17} aria-hidden />
         </div>
         <div className="wa__chat" aria-hidden>
-          <p className="wa__day">Today</p>
+          <p className="wa__day">{t.today}</p>
           <AnimatePresence initial={false} mode="popLayout">
             {visible.map((b) => (
               <motion.div
@@ -77,7 +64,7 @@ export function MiyaPhone({ className = '' }: { className?: string }) {
                     <div className="wa-b__photo">
                       <Camera size={16} aria-hidden />
                       <span>
-                        <MapPin size={10} aria-hidden /> Café Atlas · live photo
+                        <MapPin size={10} aria-hidden /> {t.livePhoto}
                       </span>
                     </div>
                     <p className="wa-b__text">{b.caption}</p>
@@ -112,7 +99,7 @@ export function MiyaPhone({ className = '' }: { className?: string }) {
         </div>
         <div className="wa__bar" aria-hidden>
           <Plus size={20} />
-          <span className="wa__input">Message</span>
+          <span className="wa__input">{t.message}</span>
           <Camera size={19} />
           <span className="wa__mic">
             <Mic size={16} />

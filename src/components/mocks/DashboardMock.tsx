@@ -15,71 +15,49 @@ import {
   ArrowUpRight,
   Mic,
 } from 'lucide-react';
+import { useT, type Dict } from '../../i18n';
 import { useStoryStep } from '../../lib/useStoryClock';
 
 type State = 'done' | 'progress' | 'late' | 'escalated' | 'todo';
-type Row = { id: string; who: string; task: string; name: string; note: string; state: State; isNew?: boolean };
-
-const STATE_LABEL: Record<State, string> = {
-  done: 'Done',
-  progress: 'In progress',
-  late: 'Overdue',
-  escalated: 'Escalated',
-  todo: 'To do',
-};
+type Dash = Dict['dash'];
+type Row = { id: string; who: keyof Dash['people']; task: string; note: string; state: State; isNew?: boolean };
 
 /**
  * What the manager sees at each step of the shared story (same steps as the phone):
  * 0 brief · 1 photo proof · 2 confirmed · 3 voice note · 4 routed · 5 delivery arrives · 6 hold.
  */
-function frame(step: number) {
-  const amina: Row =
-    step >= 1
-      ? { id: 'amina', who: 'AB', name: 'Amina B.', task: 'Opening checklist', note: 'Photo · 09:14', state: 'done' }
-      : { id: 'amina', who: 'AB', name: 'Amina B.', task: 'Opening checklist', note: 'Started 08:58', state: 'progress' };
-  const karim: Row =
-    step >= 5
-      ? { id: 'karim', who: 'KA', name: 'Karim A.', task: 'Receive vegetable delivery', note: 'Received 10:24', state: 'done' }
-      : step >= 2
-        ? { id: 'karim', who: 'KA', name: 'Karim A.', task: 'Receive vegetable delivery', note: 'Escalated to you', state: 'escalated' }
-        : { id: 'karim', who: 'KA', name: 'Karim A.', task: 'Receive vegetable delivery', note: 'Late 20 min', state: 'late' };
-  const nadia: Row = { id: 'nadia', who: 'NT', name: 'Nadia T.', task: 'Count bar stock', note: 'Due 15:00', state: 'todo' };
-  const rows: Row[] = [amina, karim, nadia];
-  if (step >= 4) {
-    rows.unshift({
-      id: 'leak',
-      who: 'YE',
-      name: 'Youssef E.',
-      task: 'Dishwasher leak · from a voice note',
-      note: 'Assigned 10:02',
-      state: 'progress',
-      isNew: step === 4,
-    });
-  }
-
-  const notes = [
-    "2 things need you. Karim's delivery is 20 min late and the bar stock count is due at 15:00.",
-    'Photo received from Amina: fridge 2 at 3°C. Opening checklist done.',
-    "Karim's delivery is still late, so I've escalated it to you.",
-    'Amina sent a voice note. Listening…',
-    'Dishwasher leaking: Youssef (maintenance) is on it. I told the kitchen.',
-    'Delivery received at 10:24. You are all caught up.',
-    'All caught up. Next: bar stock count at 15:00.',
+function frame(step: number, t: Dash) {
+  const n = t.rowNotes;
+  const rows: Row[] = [
+    { id: 'amina', who: 'amina', task: t.tasks.opening, ...(step >= 1 ? { note: n.photo, state: 'done' } : { note: n.started, state: 'progress' }) },
+    {
+      id: 'karim',
+      who: 'karim',
+      task: t.tasks.delivery,
+      ...(step >= 5
+        ? { note: n.received, state: 'done' }
+        : step >= 2
+          ? { note: n.escalated, state: 'escalated' }
+          : { note: n.late, state: 'late' }),
+    },
+    { id: 'nadia', who: 'nadia', task: t.tasks.stock, note: n.due, state: 'todo' },
   ];
-  const clock = ['09:00', '09:14', '09:20', '10:02', '10:02', '10:24', '10:24'][step];
+  if (step >= 4) {
+    rows.unshift({ id: 'leak', who: 'youssef', task: t.tasks.leak, note: n.assigned, state: 'progress', isNew: step === 4 });
+  }
   const toast =
     step === 1
-      ? { icon: 'camera' as const, text: 'Proof received · Amina' }
+      ? { icon: 'camera' as const, text: t.toasts.proof }
       : step === 2
-        ? { icon: 'up' as const, text: 'Escalated · Karim, delivery' }
+        ? { icon: 'up' as const, text: t.toasts.escalated }
         : step === 3 || step === 4
-          ? { icon: 'mic' as const, text: 'Voice note → ticket' }
+          ? { icon: 'mic' as const, text: t.toasts.voice }
           : null;
 
   return {
     rows,
-    note: notes[step],
-    clock,
+    note: t.notes[step],
+    clock: ['09:00', '09:14', '09:20', '10:02', '10:02', '10:24', '10:24'][step],
     toast,
     open: [24, 23, 23, 23, 24, 22, 22][step],
     incidents: [7, 7, 7, 7, 8, 8, 8][step],
@@ -112,7 +90,9 @@ function Count({ value }: { value: number }) {
 /** The manager dashboard on the hero laptop, live: it reacts to what happens on the phone. */
 export function DashboardMock() {
   const step = useStoryStep();
-  const f = frame(step);
+  const t = useT().dash;
+  const miya = useT().loop.names.miya;
+  const f = frame(step, t);
 
   return (
     <div className="dash">
@@ -144,13 +124,13 @@ export function DashboardMock() {
       <div className="dash__main">
         <div className="dash__top">
           <div>
-            <p className="dash__hello">Good morning, Hamza</p>
+            <p className="dash__hello">{t.hello}</p>
             <p className="dash__sub">
-              Café Atlas · Tuesday · <span className="dash__clock">{f.clock}</span>
+              {t.day} · <span className="dash__clock">{f.clock}</span>
             </p>
           </div>
           <span className="dash__live">
-            <i /> Live
+            <i /> {t.live}
           </span>
         </div>
 
@@ -170,37 +150,37 @@ export function DashboardMock() {
         <div className="dash__miya">
           <Sparkles size={14} />
           <p key={f.note} className="dash__note">
-            <strong>Miya:</strong> {f.note}
+            <strong>{miya}:</strong> {f.note}
           </p>
         </div>
 
         <div className="dash__kpis">
           <div className="dash__kpi">
             <span>
-              <ListChecks size={13} /> Open tasks
+              <ListChecks size={13} /> {t.open}
             </span>
             <strong>
               <Count value={f.open} />
             </strong>
             <em className="up">
-              <Count value={f.done - 34} /> done today
+              <Count value={f.done - 34} /> {t.doneToday}
             </em>
           </div>
           <div className="dash__kpi">
             <span>
-              <AlertTriangle size={13} /> Incidents
+              <AlertTriangle size={13} /> {t.incidents}
             </span>
             <strong>
               <Count value={f.incidents} />
             </strong>
-            <em>{step >= 2 && step < 5 ? '3 escalated' : '2 escalated'}</em>
+            <em>{t.escalatedN(step >= 2 && step < 5 ? 3 : 2)}</em>
           </div>
           <div className="dash__kpi">
             <span>
-              <Users size={13} /> On shift
+              <Users size={13} /> {t.onShift}
             </span>
-            <strong>18/20</strong>
-            <em className="up">On time 94%</em>
+            <strong dir="ltr">18/20</strong>
+            <em className="up">{t.onTime}</em>
           </div>
           <div className="dash__kpi dash__kpi--ring">
             <svg viewBox="0 0 44 44" aria-hidden>
@@ -218,40 +198,40 @@ export function DashboardMock() {
               <strong>
                 <Count value={f.ring} />%
               </strong>
-              <span>Today's execution</span>
+              <span>{t.execution}</span>
             </div>
           </div>
         </div>
 
         <div className="dash__list">
           <div className="dash__list-head">
-            <span>Live work</span>
+            <span>{t.liveWork}</span>
             <span>
-              <Count value={f.done} /> / {f.total} completed
+              <Count value={f.done} /> / {f.total} {t.completed}
             </span>
           </div>
-          {f.rows.map((t) => (
+          {f.rows.map((r) => (
             <div
-              key={t.id}
-              className={`dash__row${t.isNew ? ' is-new' : ''}`}
-              data-state={t.state}
+              key={r.id}
+              className={`dash__row${r.isNew ? ' is-new' : ''}`}
+              data-state={r.state}
             >
-              <span className="dash__av">{t.who}</span>
+              <span className="dash__av">{t.people[r.who].av}</span>
               <div className="dash__row-main">
-                <strong>{t.task}</strong>
+                <strong>{r.task}</strong>
                 <span>
-                  {t.name} · {t.note}
+                  {t.people[r.who].name} · {r.note}
                 </span>
               </div>
-              <span key={t.state} className={`dash__chip dash__chip--${t.state}`}>
-                {t.state === 'done' ? (
+              <span key={r.state} className={`dash__chip dash__chip--${r.state}`}>
+                {r.state === 'done' ? (
                   <CheckCircle2 size={11} />
-                ) : t.state === 'late' || t.state === 'escalated' ? (
+                ) : r.state === 'late' || r.state === 'escalated' ? (
                   <AlertTriangle size={11} />
                 ) : (
                   <Clock3 size={11} />
                 )}
-                {STATE_LABEL[t.state]}
+                {t.states[r.state]}
               </span>
             </div>
           ))}

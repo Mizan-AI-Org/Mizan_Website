@@ -1,61 +1,15 @@
+import { dirOf, useT, type Dict } from '../../i18n';
 import { Mic, Package, Wrench, FileText, CalendarCheck, ArrowRight, CheckCheck } from 'lucide-react';
 
-type Route = {
-  who: string;
-  role: string;
-  lang: string;
-  message?: string;
-  voice?: string;
-  rtl?: boolean;
-  dest: string;
-  result: string;
-  color: string;
-  Icon: typeof Package;
-};
-
-const ROUTES: Route[] = [
-  {
-    who: 'Karim',
-    role: 'Chef',
-    lang: 'Voice · Darija',
-    voice: '0:12',
-    dest: 'Inventory & orders',
-    result: 'Fries running low. Reorder drafted for approval.',
-    color: '#0ea5a4',
-    Icon: Package,
-  },
-  {
-    who: 'Sarah',
-    role: 'Server',
-    lang: 'French',
-    message: 'Le système de réservation est bloqué',
-    dest: 'Maintenance & IT',
-    result: 'Reservation system down. Youssef assigned, due in 30 min.',
-    color: '#ef4444',
-    Icon: Wrench,
-  },
-  {
-    who: 'Amine',
-    role: 'Host',
-    lang: 'English',
-    message: 'Need my last 3 payslips please',
-    dest: 'HR & payroll',
-    result: '3 payslips sent to Amine on WhatsApp.',
-    color: '#7c3aed',
-    Icon: FileText,
-  },
-  {
-    who: 'Salma',
-    role: 'Runner',
-    lang: 'Arabic',
-    message: 'أحتاج إجازة يومين الأسبوع المقبل',
-    rtl: true,
-    dest: 'Time off & approvals',
-    result: '2 days off requested. Sent to her manager to approve.',
-    color: '#f59e0b',
-    Icon: CalendarCheck,
-  },
+/** How each message arrives and which system it goes to; the words are in the translations. */
+const LOOKS = [
+  { voice: '0:12', color: '#0ea5a4', Icon: Package },
+  { message: 'Le système de réservation est bloqué', of: 'fr', color: '#ef4444', Icon: Wrench },
+  { message: 'Need my last 3 payslips please', of: 'en', color: '#7c3aed', Icon: FileText },
+  { message: 'أحتاج إجازة يومين الأسبوع المقبل', of: 'ar', color: '#f59e0b', Icon: CalendarCheck },
 ];
+type Look = { voice?: string; message?: string; of?: string; color: string; Icon: typeof Package };
+type Route = Look & Dict['routing']['list'][number];
 
 const W = 1200;
 const H = 560;
@@ -83,7 +37,7 @@ function Message({ r }: { r: Route }) {
         </span>
         <em>{r.lang}</em>
       </div>
-      <div className={`rf-msg__bubble ${r.rtl ? 'is-rtl' : ''}`} dir={r.rtl ? 'rtl' : undefined}>
+      <div className={`rf-msg__bubble ${r.of === 'ar' ? 'is-rtl' : ''}`} lang={r.of} dir={r.of && dirOf(r.of)}>
         {r.voice ? (
           <span className="rf-msg__voice">
             <Mic size={13} aria-hidden />
@@ -104,6 +58,7 @@ function Message({ r }: { r: Route }) {
 }
 
 function Dest({ r, i }: { r: Route; i: number }) {
+  const t = useT().routing;
   const Icon = r.Icon;
   return (
     <div className="rf-dest" style={{ ['--rf-color' as string]: r.color, ['--rf-i' as string]: i }}>
@@ -114,13 +69,16 @@ function Dest({ r, i }: { r: Route; i: number }) {
         <strong>{r.dest}</strong>
         <span>{r.result}</span>
       </div>
-      <em className="rf-dest__tag">Routed by Miya</em>
+      <em className="rf-dest__tag">{t.tag}</em>
     </div>
   );
 }
 
 /** Staff messages in any language or voice, routed by Miya to the right team and system. */
 export function RoutingFlow() {
+  const t = useT().routing;
+  const miya = useT().loop.names.miya;
+  const routes: Route[] = t.list.map((r, i) => ({ ...r, ...LOOKS[i] }));
   return (
     <div className="rf">
       {/* Desktop: one canvas with animated paths */}
@@ -133,7 +91,7 @@ export function RoutingFlow() {
             </radialGradient>
           </defs>
           <circle cx={HUB.x} cy={HUB.y} r="150" fill="url(#rfHub)" />
-          {ROUTES.map((r, i) => (
+          {routes.map((r, i) => (
             <g key={r.who}>
               <path id={`rfl${i}`} d={leftPath(ROW_Y[i])} className="rf-line" />
               <path id={`rfr${i}`} d={rightPath(ROW_Y[i])} className="rf-line" style={{ stroke: r.color }} />
@@ -152,18 +110,18 @@ export function RoutingFlow() {
             </g>
           ))}
         </svg>
-        {ROUTES.map((r, i) => (
+        {routes.map((r, i) => (
           <div key={`m${r.who}`} className="rf-slot rf-slot--left" style={{ top: `${(ROW_Y[i] / H) * 100}%` }}>
             <Message r={r} />
           </div>
         ))}
         <div className="rf-hub" style={{ left: `${(HUB.x / W) * 100}%`, top: `${(HUB.y / H) * 100}%` }}>
           <img src="/logo-96.png" alt="" width={46} height={46} />
-          <strong>Miya</strong>
-          <span>Understands, routes, follows up</span>
-          <em>EN · FR · AR · Darija · Voice</em>
+          <strong>{miya}</strong>
+          <span>{t.hub}</span>
+          <em>{t.langs}</em>
         </div>
-        {ROUTES.map((r, i) => (
+        {routes.map((r, i) => (
           <div key={`d${r.who}`} className="rf-slot rf-slot--right" style={{ top: `${(ROW_Y[i] / H) * 100}%` }}>
             <Dest r={r} i={i} />
           </div>
@@ -172,11 +130,11 @@ export function RoutingFlow() {
 
       {/* Mobile: message → destination pairs */}
       <ol className="rf-list">
-        {ROUTES.map((r, i) => (
+        {routes.map((r, i) => (
           <li key={r.who}>
             <Message r={r} />
             <span className="rf-list__arrow" aria-hidden>
-              <ArrowRight size={16} /> Miya
+              <ArrowRight size={16} /> {miya}
             </span>
             <Dest r={r} i={i} />
           </li>

@@ -1,4 +1,5 @@
 import { Facebook, Linkedin } from 'lucide-react';
+import { lp, useT } from '../i18n';
 import { APP_SIGNUP_URL, CALENDLY_DEMO_URL } from '../lib/links';
 
 function XIcon({ size = 20 }: { size?: number }) {
@@ -10,21 +11,22 @@ function XIcon({ size = 20 }: { size?: number }) {
 }
 
 export function Footer() {
+  const t = useT();
   const footerLinks = {
     product: [
-      { name: 'Features', href: '/features' },
-      { name: 'Pricing', href: '/pricing' },
-      { name: 'Customers', href: '/case-studies' },
-      { name: 'Book a Demo', href: CALENDLY_DEMO_URL, external: true },
+      { name: t.nav.features, href: lp('/features') },
+      { name: t.nav.pricing, href: lp('/pricing') },
+      { name: t.nav.customers, href: lp('/case-studies') },
+      { name: t.common.bookDemo, href: CALENDLY_DEMO_URL, external: true },
     ],
     company: [
-      { name: 'Home', href: '/' },
-      { name: 'Contact', href: '/contact' },
-      { name: 'Start free trial', href: APP_SIGNUP_URL },
+      { name: t.common.home, href: lp('/') },
+      { name: t.nav.contact, href: lp('/contact') },
+      { name: t.footer.startTrial, href: APP_SIGNUP_URL },
     ],
     legal: [
-      { name: 'Privacy Policy', href: '/privacy' },
-      { name: 'Terms of Service', href: '/terms' },
+      { name: t.footer.privacy, href: lp('/privacy') },
+      { name: t.footer.terms, href: lp('/terms') },
     ],
   };
 
@@ -33,20 +35,19 @@ export function Footer() {
       <div className="container-custom py-12 md:py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           <div className="col-span-2">
-            <a href="/" className="inline-flex items-center gap-2 mb-4" aria-label="Mizan AI home">
+            <a href={lp('/')} className="inline-flex items-center gap-2 mb-4" aria-label={t.nav.homeLabel}>
               <img src="/logo-96.png" alt="Mizan AI" width={32} height={32} />
               <span className="text-white font-semibold">Mizan AI</span>
             </a>
             <p className="text-neutral-400 mb-6 max-w-sm">
-              The operations autopilot for restaurants and hospitality teams. Miya assigns the
-              work, follows up on WhatsApp and shows you what got done.
+              {t.footer.tagline}
             </p>
-            <div className="flex space-x-4">
+            <div className="flex gap-4">
               <a
                 href="https://www.facebook.com/people/Mizan-AI/61584792668416/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Mizan AI on Facebook"
+                aria-label={t.footer.on.facebook}
                 className="text-neutral-400 hover:text-white transition-colors"
               >
                 <Facebook size={20} />
@@ -55,7 +56,7 @@ export function Footer() {
                 href="https://x.com/heymizan"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Mizan AI on X"
+                aria-label={t.footer.on.x}
                 className="text-neutral-400 hover:text-white transition-colors"
               >
                 <XIcon size={20} />
@@ -64,7 +65,7 @@ export function Footer() {
                 href="https://www.linkedin.com/company/heymizan-ai/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Mizan AI on LinkedIn"
+                aria-label={t.footer.on.linkedin}
                 className="text-neutral-400 hover:text-white transition-colors"
               >
                 <Linkedin size={20} />
@@ -73,7 +74,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-white mb-4">Product</h4>
+            <h4 className="text-white mb-4">{t.footer.product}</h4>
             <ul className="space-y-2">
               {footerLinks.product.map((link) => (
                 <li key={`${link.href}-${link.name}`}>
@@ -92,7 +93,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-white mb-4">Company</h4>
+            <h4 className="text-white mb-4">{t.footer.company}</h4>
             <ul className="space-y-2">
               {footerLinks.company.map((link) => (
                 <li key={`${link.href}-${link.name}`}>
@@ -102,7 +103,7 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-            <h4 className="text-white mb-4 mt-8">Legal</h4>
+            <h4 className="text-white mb-4 mt-8">{t.footer.legal}</h4>
             <ul className="space-y-2">
               {footerLinks.legal.map((link) => (
                 <li key={`${link.href}-${link.name}`}>
@@ -117,8 +118,8 @@ export function Footer() {
 
         <div className="pt-8 border-t border-neutral-800">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <p className="text-neutral-400">© {new Date().getFullYear()} Mizan AI · heymizan.ai · All rights reserved.</p>
-            <p className="text-neutral-400">Made in Marrakech for hospitality teams everywhere.</p>
+            <p className="text-neutral-400">© {new Date().getFullYear()} Mizan AI · heymizan.ai · {t.footer.rights}</p>
+            <p className="text-neutral-400">{t.footer.made}</p>
           </div>
         </div>
       </div>
