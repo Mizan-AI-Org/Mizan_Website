@@ -166,12 +166,6 @@ html {
   background: rgba(0, 217, 143, 0.06);
   transform: translateY(-4px);
 }
-.hx-problem__item {
-  transition: border-color 0.3s ease;
-}
-.hx-problem__item:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-}
 .sm-win {
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -211,7 +205,6 @@ html {
 
 /* ── Film grain on the dark sections for depth ── */
 .hx-hero,
-.hx-problem,
 .mz-section--ink,
 .hx-price,
 .mz-cta,
@@ -219,7 +212,6 @@ html {
   position: relative;
 }
 .hx-hero::after,
-.hx-problem::after,
 .mz-section--ink::after,
 .hx-price::after,
 .mz-cta::after {
@@ -232,7 +224,6 @@ html {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .hx-hero > *,
-.hx-problem > *,
 .mz-section--ink > *,
 .hx-price > *,
 .mz-cta > * {
@@ -250,7 +241,6 @@ html {
 }
 
 /* Hairline glow where dark sections meet light ones */
-.hx-problem::before,
 .hx-price::before,
 .mz-cta::before {
   content: '';

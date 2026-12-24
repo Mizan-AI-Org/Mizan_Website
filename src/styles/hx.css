@@ -1007,59 +1007,6 @@
   }
 }
 
-/* ───────────── PROBLEM ───────────── */
-.hx-problem {
-  padding: 6rem 0;
-  background:
-    radial-gradient(60% 80% at 50% 0%, rgba(239, 68, 68, 0.09), transparent 60%),
-    #06140f;
-  color: #fff;
-}
-.hx-problem__grid {
-  display: grid;
-  gap: 1.25rem;
-}
-.hx-problem__item {
-  padding: 2rem;
-  border-radius: var(--mz-radius);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.03);
-}
-.hx-problem__item strong {
-  display: block;
-  font-size: clamp(2.6rem, 5vw, 3.6rem);
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.55));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.hx-problem__item p {
-  margin: 0.9rem 0 0;
-  color: rgba(255, 255, 255, 0.68);
-  line-height: 1.55;
-}
-.hx-quote {
-  margin: 3.5rem auto 0;
-  max-width: 46rem;
-  text-align: center;
-}
-.hx-quote blockquote {
-  margin: 0;
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  line-height: 1.25;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: #fff;
-}
-.hx-quote figcaption {
-  margin-top: 1rem;
-  color: #9ff5d2;
-  font-size: 0.95rem;
-}
-
 /* ───────────── ROUTING FLOW ───────────── */
 .hx-routing {
   background:
@@ -1830,7 +1777,6 @@
   .hx-stage__phone {
     left: calc(50% - 360px);
   }
-  .hx-problem__grid,
   .hx-results {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1856,9 +1802,6 @@
   }
   .hx-stage__phone {
     left: calc(50% - 470px);
-  }
-  .hx-problem__grid {
-    grid-template-columns: repeat(3, 1fr);
   }
   .hx-results {
     grid-template-columns: repeat(4, 1fr);

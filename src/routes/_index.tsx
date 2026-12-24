@@ -40,12 +40,6 @@ const reveal = {
   transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
 };
 
-const problems = [
-  { big: '50%+', text: 'staff turnover in hospitality, so the same instructions get repeated every month' },
-  { big: '4–6 h', text: 'a week lost chasing tasks, with no proof anything was done' },
-  { big: '1 group', text: 'per problem: kitchen, suppliers, repairs, HR. Information lives everywhere' },
-];
-
 const values = [
   { Icon: Bot, title: 'An AI operations manager', text: 'Miya helps you decide, assigns tasks and coordinates the team, in plain language.' },
   { Icon: Layers, title: 'One control layer', text: 'Shifts, tasks, incidents, stock, HR and finance in one place, instead of five tools.' },
@@ -212,25 +206,20 @@ export default function Index() {
 
         <LogoMarquee />
 
-        {/* PROBLEM */}
-        <section className="hx-problem">
+        {/* MIZAN IN ACTION */}
+        <section className="mz-section hx-action" aria-labelledby="action-title">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head mz-section__head--light">
-              <p className="mz-eyebrow mz-eyebrow--dark">The problem</p>
-              <h2>Your restaurant already runs on WhatsApp. Just not on purpose.</h2>
+              <p className="mz-eyebrow mz-eyebrow--dark">Mizan in action</p>
+              <h2 id="action-title">One app your team already has. Every role, every shift.</h2>
+              <p>
+                From the first clock-in to the last approval, your team just uses WhatsApp. Miya logs the
+                proof, routes the problems and tells you only what needs you.
+              </p>
             </motion.div>
-            <div className="hx-problem__grid">
-              {problems.map((p, i) => (
-                <motion.div key={p.big} {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }} className="hx-problem__item">
-                  <strong>{p.big}</strong>
-                  <p>{p.text}</p>
-                </motion.div>
-              ))}
-            </div>
-            <motion.figure {...reveal} className="hx-quote">
-              <blockquote>“We have a WhatsApp group for each kind of problem.”</blockquote>
-              <figcaption>Salmane Tazi, Restaurant Manager</figcaption>
-            </motion.figure>
+            <motion.div {...reveal}>
+              <SceneReel />
+            </motion.div>
           </div>
         </section>
 
@@ -252,23 +241,6 @@ export default function Index() {
         </section>
 
         {/* VALUES */}
-        {/* MIZAN IN ACTION */}
-        <section className="mz-section hx-action" aria-labelledby="action-title">
-          <div className="container-custom">
-            <motion.div {...reveal} className="mz-section__head mz-section__head--light">
-              <p className="mz-eyebrow mz-eyebrow--dark">Mizan in action</p>
-              <h2 id="action-title">One app your team already has. Every role, every shift.</h2>
-              <p>
-                From the first clock-in to the last approval, your team just uses WhatsApp. Miya logs the
-                proof, routes the problems and tells you only what needs you.
-              </p>
-            </motion.div>
-            <motion.div {...reveal}>
-              <SceneReel />
-            </motion.div>
-          </div>
-        </section>
-
         <section className="mz-section mz-section--sand">
           <div className="container-custom">
             <motion.div {...reveal} className="mz-section__head">
