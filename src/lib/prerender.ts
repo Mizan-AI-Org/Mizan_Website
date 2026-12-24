@@ -13,8 +13,6 @@ export const PRERENDER: Record<string, PageContent> = {
     h1: 'Run your entire business on WhatsApp.',
     lede: 'Mizan AI is the AI operations platform for restaurants, cafés and hotels in Morocco. Miya, your AI operations manager, assigns the work, chases it on WhatsApp and proves it got done. Your team just uses WhatsApp; you get one dashboard. Live in under 3 minutes, in English, French and Arabic.',
     blocks: [
-      { h2: 'The problem', p: 'Over 50% staff turnover, 4 to 6 hours a week lost chasing tasks, and one WhatsApp group for every kind of problem. Decisions get made too late.' },
-      { h2: 'Your team talks. Miya routes it.', p: 'Voice notes, French, Arabic, English: every message lands with the right person and the right system, from inventory and maintenance to HR and time off.' },
       {
         h2: 'Mizan in action: every role, every shift',
         items: [
@@ -26,6 +24,7 @@ export const PRERENDER: Record<string, PageContent> = {
           'Manager: approves everything waiting in one tap',
         ],
       },
+      { h2: 'Your team talks. Miya routes it.', p: 'Voice notes, French, Arabic, English: every message lands with the right person and the right system, from inventory and maintenance to HR and time off.' },
       {
         h2: 'What Miya does',
         items: [
