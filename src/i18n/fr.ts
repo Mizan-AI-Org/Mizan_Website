@@ -109,7 +109,6 @@ const fr: Dict = {
     label: 'La confiance de restaurants, de cafés et d’écoles hôtelières partout au Maroc',
   },
   scenes: {
-    note: 'Scènes d’illustration',
     on: 'sur WhatsApp',
     tabs: 'Scènes d’une journée avec Mizan',
     list: {

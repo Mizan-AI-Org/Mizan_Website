@@ -166,7 +166,6 @@ export function SceneReel() {
           <span>{words.place}</span>
         </div>
 
-        <span className="sr-note">{t.note}</span>
       </div>
       <div className="sr-panel">
         <div className="sr-chat" key={`chat-${s.id}-${inView}`} aria-live="polite">

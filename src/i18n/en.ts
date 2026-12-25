@@ -109,7 +109,6 @@ const en = {
     label: 'Trusted by restaurants, cafés and hospitality schools across Morocco',
   },
   scenes: {
-    note: 'Illustrative scenes',
     on: 'on WhatsApp',
     tabs: 'Scenes from a day with Mizan',
     list: {
